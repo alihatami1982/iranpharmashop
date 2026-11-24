@@ -124,6 +124,11 @@
                 <label for="description">توضیحات</label>
                 <textarea class="field" id="description" name="description" rows="4"></textarea>
             </div>
+            <br>
+            <div class="form-group">
+                <label>تصویر اصلی</label>
+                <input type="file" class="field" name="image" accept="image/*" required>
+            </div>
             
             <!-- تغییر دکمه از onclick به type="submit" -->
             <button type="submit" class="btn" style="margin-top:15px">ثبت محصول</button>
@@ -141,10 +146,16 @@ document.getElementById('addProductForm').addEventListener('submit', function(e)
     // ارسال داده‌ها به روت استور
     // توجه: در لوکال اگر پروژه در پوشه iran/public است، آدرس را دقیق بنویسید
     // اما بهتر است از مسیر نسبی استفاده کنید
-    fetch('/admin/products/store', {
+    // fetch('/admin/products/store', {
+    //     method: 'POST',
+    //     body: formData
+    // })
+
+    fetch('/iran/public/admin/products/store', {
         method: 'POST',
         body: formData
     })
+
     .then(response => response.json()) // فرض بر این است که سرور JSON برمی‌گرداند
     .then(data => {
         if (data.success) {
