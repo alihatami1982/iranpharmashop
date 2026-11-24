@@ -77,7 +77,8 @@ CREATE TABLE `products` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 ------------1405.09.03--------
-ALTER TABLE `products` ADD `old-price` INT(10) NOT NULL DEFAULT '0' COMMENT 'قیمت قدیم قبل از تخفیف' AFTER `description`;
+ALTER TABLE `products` ADD `old_price` INT(10) NOT NULL DEFAULT '0' COMMENT 'قیمت قدیم قبل از تخفیف' AFTER `description`;
+ALTER TABLE `products` ADD `stock` INT(5) NOT NULL COMMENT 'موجودی' AFTER `price`;
 
 --
 -- Dumping data for table `products`

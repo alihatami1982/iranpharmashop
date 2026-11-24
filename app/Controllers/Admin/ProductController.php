@@ -52,29 +52,42 @@ class ProductController extends Controller {
             $this->sendJsonResponse(['success' => false, 'message' => 'روش ارسال نامعتبر است.'], 405);
             return;
         }
-
+    
         // ۲. دریافت داده‌ها و پاکسازی (Sanitization)
         $name        = strip_tags(trim($_POST['name'] ?? ''));
         $category    = strip_tags(trim($_POST['category'] ?? ''));
-        $old_price   = filter_var($_POST['old_price'] ?? 0, FILTER_SANITIZE_NUMBER_INT);
-        $price       = filter_var($_POST['price'] ?? 0, FILTER_SANITIZE_NUMBER_INT);
+        $old_price   = filter_var($_POST['old_price'] ?? 0, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
+        $price       = filter_var($_POST['price'] ?? 0, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
         $stock       = filter_var($_POST['stock'] ?? 0, FILTER_SANITIZE_NUMBER_INT);
         $sku         = strip_tags(trim($_POST['sku'] ?? ''));
         $description = strip_tags(trim($_POST['description'] ?? ''));
-
+    
         // ۳. اعتبارسنجی ساده (Validation)
         if (empty($name) || empty($price)) {
             $this->sendJsonResponse(['success' => false, 'message' => 'نام و قیمت محصول الزامی هستند.'], 400);
             return;
         }
-
+    
+        // ۴. مدیریت آپلود عکس اصلی (قبل از ورود به try)
+        $mainImageName = '';
+        if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
+            $uploadDir = __DIR__ . '/../../../public/uploads/products/'; 
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+            
+            $fileExtension = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
+            $mainImageName = uniqid('prod_') . '.' . $fileExtension;
+            move_uploaded_file($_FILES['image']['tmp_name'], $uploadDir . $mainImageName);
+        }
+    
         try {
-            // ۴. اتصال به دیتابیس
+            // ۵. اتصال به دیتابیس
             $db = Database::getInstance()->getConnection();
-
-            // ۵. آماده‌سازی کوئری (استفاده از Prepared Statements برای امنیت در برابر SQL Injection)
-            $sql = "INSERT INTO products (name, category, old_price, price, stock, sku, description) 
-                    VALUES (:name, :category, :old_price, :price, :stock, :sku, :description)";
+    
+            // ۶. آماده‌سازی و اجرای کوئری (همه مقادیر در یک مرحله ذخیره می‌شوند)
+            $sql = "INSERT INTO products (name, category, old_price, price, stock, sku, description, image) 
+                    VALUES (:name, :category, :old_price, :price, :stock, :sku, :description, :image)";
             
             $stmt = $db->prepare($sql);
             
@@ -85,12 +98,13 @@ class ProductController extends Controller {
                 ':price'       => $price,
                 ':stock'       => $stock,
                 ':sku'         => $sku,
-                ':description' => $description
+                ':description' => $description,
+                ':image'       => $mainImageName // اضافه کردن عکس به کوئری اصلی
             ]);
-
-            // ۶. ارسال پاسخ موفقیت‌آمیز به جاوااسکریپت
+    
+            // ۷. ارسال پاسخ موفقیت‌آمیز
             $this->sendJsonResponse(['success' => true, 'message' => 'محصول با موفقیت ثبت شد.']);
-
+    
         } catch (\PDOException $e) {
             // مدیریت خطاهای دیتابیس (مثلاً اگر SKU تکراری باشد)
             $this->sendJsonResponse(['success' => false, 'message' => 'خطای دیتابیس: ' . $e->getMessage()], 500);
@@ -98,6 +112,7 @@ class ProductController extends Controller {
             $this->sendJsonResponse(['success' => false, 'message' => 'خطای غیرمنتظره: ' . $e->getMessage()], 500);
         }
     }
+    
 
     /**
      * یک متد کمکی برای ارسال پاسخ‌های JSON (چون از Fetch استفاده می‌کنیم)
