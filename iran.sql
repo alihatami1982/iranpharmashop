@@ -79,6 +79,7 @@ CREATE TABLE `products` (
 ------------1405.09.03--------
 ALTER TABLE `products` ADD `old_price` INT(10) NOT NULL DEFAULT '0' COMMENT 'قیمت قدیم قبل از تخفیف' AFTER `description`;
 ALTER TABLE `products` ADD `stock` INT(5) NOT NULL COMMENT 'موجودی' AFTER `price`;
+ALTER TABLE `products` ADD `sku` VARCHAR(8) CHARACTER SET utf8 COLLATE utf8_persian_ci NOT NULL COMMENT 'کد کالا' AFTER `category`;
 
 --
 -- Dumping data for table `products`

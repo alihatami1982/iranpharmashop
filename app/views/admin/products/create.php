@@ -49,6 +49,7 @@
                         <th>دسته‌بندی</th>
                         <th>قیمت</th>
                         <th>موجودی</th>
+                        <th>کد کالا</th>
                         <th>وضعیت</th>
                         <th>عملیات</th>
                     </tr>
@@ -67,6 +68,7 @@
                                 <td>سینره</td>
                                 <td><?= number_format($product['price']); ?></td>
                                 <td>x</td>
+                                <td><?= $product['sku']; ?></td>
                                 <td><span class="status">موجود</span></td>
 
                                 <td>
