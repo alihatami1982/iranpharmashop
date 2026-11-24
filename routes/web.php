@@ -18,7 +18,7 @@ $router->post('/admin/categories/store', 'App\Controllers\Admin\CategoryControll
 $router->get('/admin/categories/delete/{id}', 'App\Controllers\Admin\CategoryController@delete');
 
 
-// روت‌های محصولات (اضافه شده)
+// روت‌های محصولات
 $router->get('/admin/products', 'App\Controllers\Admin\ProductController@index');
 $router->get('/admin/products/create', 'App\Controllers\Admin\ProductController@create');
 $router->post('/admin/products/store', 'App\Controllers\Admin\ProductController@store');

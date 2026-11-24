@@ -1,29 +1,7 @@
 
 </main>
     </div>
-    <div class="modal-backdrop" id="productModal" onclick="backdropClose(event,'productModal')">
-        <div class="modal">
-            <div class="panel-head">
-                <h3>افزودن محصول جدید</h3><button class="mobile-close" onclick="closeModal('productModal')">✕</button>
-            </div>
-            <div class="form-grid">
-                <div class="form-group"><label>نام محصول</label><input class="field" placeholder="مثلاً کرم آبرسان">
-                </div>
-                <div class="form-group"><label>برند</label><input class="field" placeholder="نام برند"></div>
-                <div class="form-group"><label>دسته‌بندی</label><select class="field">
-                        <option>مراقبت پوست</option>
-                        <option>آرایش صورت</option>
-                        <option>مراقبت مو</option>
-                        <option>بهداشت فردی</option>
-                    </select></div>
-                <div class="form-group"><label>قیمت (تومان)</label><input class="field" placeholder="۰"></div>
-                <div class="form-group"><label>موجودی</label><input class="field" placeholder="۰"></div>
-                <div class="form-group"><label>کد کالا</label><input class="field" placeholder="SKU"></div>
-            </div><button class="btn" style="margin-top:15px"
-                onclick="alert('این فرم نمایشی است؛ برای ثبت واقعی محصول باید به بک‌اند متصل شود.');closeModal('productModal')">ثبت
-                محصول</button>
-        </div>
-    </div>
+    
     <div class="modal-backdrop" id="discountModal" onclick="backdropClose(event,'discountModal')">
         <div class="modal">
             <div class="panel-head">

@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#075c3b">
-    <title>پنل مدیریت فروشگاه | سبزپنل</title>
+    <title>پنل مدیریت فروشگاه | ایران</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@
         <aside class="sidebar" id="sidebar">
             <div class="brand">
                 <div class="brand-mark">س</div>
-                <div><b>سبزپنل</b><small>مدیریت فروشگاه زیبایی</small></div><button class="mobile-close"
+                <div><b>ایران</b><small>پیشخوان مدیریت فروشگاه</small></div><button class="mobile-close"
                     onclick="closeMenu()" aria-label="بستن منو">✕</button>
             </div>
             <div class="nav-label">مدیریت فروشگاه</div>
