@@ -104,11 +104,13 @@
                 </div>
                 <div class="form-group">
                     <label>دسته‌بندی</label>
-                    <select class="field" name="category"> <!-- اضافه کردن name -->
-                        <option value="skin_care">مراقبت پوست</option>
-                        <option value="face_makeup">آرایش صورت</option>
-                        <option value="hair_care">مراقبت مو</option>
-                        <option value="personal_hygiene">بهداشت فردی</option>
+                    <select class="field" name="category_id"> <!-- تغییر نام به category_id برای دقت بیشتر -->
+                        <option value="">انتخاب کنید...</option>
+                        <?php foreach ($categories as $category): ?>
+                            <option value="<?= $category['id'] ?>">
+                                <?= htmlspecialchars($category['name']) ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="form-group">

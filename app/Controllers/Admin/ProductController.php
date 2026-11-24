@@ -31,22 +31,21 @@ class ProductController extends Controller {
         $stmt->execute();
         $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+        $stmt = $db->query("SELECT id, name FROM categories");
+        $categories = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
         $data = [
             'title' => 'لیست محصولات',
-            'products' => $products
+            'products' => $products,
+            'categories' => $categories
         ];
         // نمایش ویوی فرم (مسیر فایل ویو را چک کنید که درست باشد)
         // فرض بر این است که فایل ویو شما در admin/products/create.php قرار دارد
         $this->render('admin/products/create', $data, 'admin/layouts/admin');
     }
 
-    // متد برای ذخیره سازی (که در روت‌ها تعریف کردیم)
-    // public function store() {
-        // بعداً اینجا کد ذخیره در دیتابیس را می‌نویسیم
-    // }
-
-
-    public function store() {
+    // متد برای ذخیره سازی 
+        public function store() {
         // ۱. بررسی اینکه درخواست حتما POST باشد
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->sendJsonResponse(['success' => false, 'message' => 'روش ارسال نامعتبر است.'], 405);
