@@ -10,42 +10,98 @@ use PDO; // این خط را اضافه کنید
 class ProductController extends Controller {
 
     // لیست محصولات
-    public function index() {
-        $db = Database::getInstance()->getConnection();
-        $stmt = $db->prepare("SELECT * FROM products ORDER BY id DESC");
-        $stmt->execute();
-        $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // public function index() {
+    //     $db = Database::getInstance()->getConnection();
+    //     $stmt = $db->prepare("SELECT * FROM products ORDER BY id DESC");
+    //     $stmt->execute();
+    //     $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $data = [
-            'title' => 'لیست محصولات',
-            'products' => $products
-        ];
+    //     $data = [
+    //         'title' => 'لیست محصولات',
+    //         'products' => $products
+    //     ];
 
-        $this->render('admin/products/index', $data, 'admin/layouts/admin');
-    }
+    //     $this->render('admin/products/index', $data, 'admin/layouts/admin');
+    // }
 
     // --- متد جدید برای نمایش فرم ساخت محصول ---
-    public function create() {
-        $db = Database::getInstance()->getConnection();
-        $stmt = $db->prepare("SELECT * FROM products ORDER BY id DESC");
-        $stmt->execute();
-        $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // public function create() {
+    //     $db = Database::getInstance()->getConnection();
+    //     $stmt = $db->prepare("SELECT * FROM products ORDER BY id DESC");
+    //     $stmt->execute();
+    //     $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $stmt = $db->query("SELECT id, name FROM categories");
-        $categories = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    //     $stmt = $db->query("SELECT id, name FROM categories");
+    //     $categories = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
-        $data = [
-            'title' => 'لیست محصولات',
-            'products' => $products,
-            'categories' => $categories
-        ];
-        // نمایش ویوی فرم (مسیر فایل ویو را چک کنید که درست باشد)
-        // فرض بر این است که فایل ویو شما در admin/products/create.php قرار دارد
-        $this->render('admin/products/create', $data, 'admin/layouts/admin');
-    }
+    //     $data = [
+    //         'title' => 'لیست محصولات',
+    //         'products' => $products,
+    //         'categories' => $categories
+    //     ];
+    //     // نمایش ویوی فرم (مسیر فایل ویو را چک کنید که درست باشد)
+    //     // فرض بر این است که فایل ویو شما در admin/products/create.php قرار دارد
+    //     $this->render('admin/products/create', $data, 'admin/layouts/admin');
+    // }
+
+    // لیست محصولات
+public function index() {
+    $db = Database::getInstance()->getConnection();
+
+    // استفاده از LEFT JOIN برای اینکه اگر محصولی دسته بندی نداشت، باز هم در لیست نمایش داده شود
+    // و استفاده از AS برای نام مستعار دسته بندی
+    $sql = "SELECT 
+                products.*, 
+                categories.name AS category_name 
+            FROM 
+                products 
+            LEFT JOIN 
+                categories ON products.category_id = categories.id 
+            ORDER BY 
+                products.id DESC";
+
+    $stmt = $db->prepare($sql);
+    $stmt->execute();
+    $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $sql = "SELECT * FROM categories ORDER BY id DESC";
+
+    $stmt = $db->prepare($sql);
+    $stmt->execute();
+    $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $data = [
+        'title' => 'لیست محصولات',
+        'products' => $products,
+        'categories'=> $categories
+    ];
+
+    // echo "<pre>"; print_r($data); echo "</pre>"; 
+    //  die(); 
+
+    $this->render('admin/products/index', $data, 'admin/layouts/admin');
+}
+
+// public function index() {
+//     $db = Database::getInstance()->getConnection();
+
+//     // این کوئری را برای تست استفاده کنید
+//     $sql = "SELECT products.name, categories.name as cat_name 
+//             FROM products 
+//             LEFT JOIN categories ON products.category_id = categories.id";
+
+//     $stmt = $db->prepare($sql);
+//     $stmt->execute();
+//     $test_data = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+//     // این خط را برای تست اضافه کنید تا در صفحه سایت ببینید آیا دیتایی می‌آید یا نه
+//     echo "<pre>"; print_r($test_data); echo "</pre>"; 
+//     die(); 
+// }
+
 
     // متد برای ذخیره سازی 
-        public function store() {
+    public function store() {
         // ۱. بررسی اینکه درخواست حتما POST باشد
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->sendJsonResponse(['success' => false, 'message' => 'روش ارسال نامعتبر است.'], 405);
@@ -54,7 +110,7 @@ class ProductController extends Controller {
     
         // ۲. دریافت داده‌ها و پاکسازی (Sanitization)
         $name        = strip_tags(trim($_POST['name'] ?? ''));
-        $category    = strip_tags(trim($_POST['category'] ?? ''));
+        $category_id = filter_var($_POST['category_id'] ?? 0, FILTER_SANITIZE_NUMBER_INT);
         $old_price   = filter_var($_POST['old_price'] ?? 0, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
         $price       = filter_var($_POST['price'] ?? 0, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
         $stock       = filter_var($_POST['stock'] ?? 0, FILTER_SANITIZE_NUMBER_INT);
@@ -85,14 +141,14 @@ class ProductController extends Controller {
             $db = Database::getInstance()->getConnection();
     
             // ۶. آماده‌سازی و اجرای کوئری (همه مقادیر در یک مرحله ذخیره می‌شوند)
-            $sql = "INSERT INTO products (name, category, old_price, price, stock, sku, description, image) 
-                    VALUES (:name, :category, :old_price, :price, :stock, :sku, :description, :image)";
+            $sql = "INSERT INTO products (name, category_id, old_price, price, stock, sku, description, image) 
+                    VALUES (:name, :category_id, :old_price, :price, :stock, :sku, :description, :image)";
             
             $stmt = $db->prepare($sql);
             
             $stmt->execute([
                 ':name'        => $name,
-                ':category'    => $category,
+                ':category_id'    => $category_id,
                 ':old_price'   => $old_price,
                 ':price'       => $price,
                 ':stock'       => $stock,

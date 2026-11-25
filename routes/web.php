@@ -20,6 +20,6 @@ $router->get('/admin/categories/delete/{id}', 'App\Controllers\Admin\CategoryCon
 
 // روت‌های محصولات
 $router->get('/admin/products', 'App\Controllers\Admin\ProductController@index');
-$router->get('/admin/products/create', 'App\Controllers\Admin\ProductController@create');
+$router->get('/admin/products/index', 'App\Controllers\Admin\ProductController@index');
 $router->post('/admin/products/store', 'App\Controllers\Admin\ProductController@store');
 $router->get('/admin/products/delete/{id}', 'App\Controllers\Admin\ProductController@delete');
