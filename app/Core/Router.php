@@ -13,39 +13,44 @@ class Router {
     }
 
     public function dispatch($method, $uri) {
-        // 1. حذف Query String (مثل ?id=1)
         $uri = parse_url($uri, PHP_URL_PATH);
-
-        // 2. حذف پیشوند مسیر پروژه (مثلاً /iran/public)
-        // بهتر است این مقدار را از یک ثابت مثل BASE_URL که در config تعریف کردید بگیرید
+        
+        // حذف پیشوند مسیر پروژه
         $basePath = '/iran/public'; 
         if (strpos($uri, $basePath) === 0) {
             $uri = substr($uri, strlen($basePath));
         }
 
-        // --- بخش اصلاح شده ---
-        // 3. حذف اسلش از ابتدا و انتها برای یکسان‌سازی (Normalization)
-        // این کار باعث می‌شود '/admin/products/' و '/admin/products' هر دو یکی شوند
         $uri = '/' . trim($uri, '/');
-        // ---------------------
 
-        if (isset($this->routes[$method][$uri])) {
-            $this->executeHandler($this->routes[$method][$uri]);
-        } else {
-            // اگر پیدا نشد، یک بار دیگر چک کن که شاید روت بدون اسلش بوده ولی کاربر با اسلش زده
-            // اما با کد trim بالا، این مشکل عملاً حل شده است.
-            http_response_code(404);
-            echo "404 - Page Not Found";
+        if (isset($this->routes[$method])) {
+            foreach ($this->routes[$method] as $routeUri => $handler) {
+                // تبدیل روت‌های دارای {param} به الگوی Regex
+                // مثلا: /products/edit/{id} تبدیل می‌شود به #^/products/edit/([^/]+)$#
+                $pattern = preg_replace('/\{[a-zA-Z]+\}/', '([^/]+)', $routeUri);
+                $pattern = '#^' . $pattern . '$#';
+
+                if (preg_match($pattern, $uri, $matches)) {
+                    // حذف اولین مورد (خودِ کل رشته) و نگه داشتن پارامترها
+                    array_shift($matches);
+                    $this->executeHandler($handler, $matches);
+                    return;
+                }
+            }
         }
+
+        http_response_code(404);
+        echo "404 - Page Not Found";
     }
 
-    private function executeHandler($handler) {
+    private function executeHandler($handler, $params = []) {
         list($controllerName, $method) = explode('@', $handler);
 
         if (class_exists($controllerName)) {
             $controller = new $controllerName();
             if (method_exists($controller, $method)) {
-                $controller->$method();
+                // ارسال پارامترهای استخراج شده از URL به متد کنترلر
+                call_user_func_array([$controller, $method], $params);
             } else {
                 die("Method $method not found in $controllerName");
             }

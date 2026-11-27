@@ -22,4 +22,14 @@ $router->get('/admin/categories/delete/{id}', 'App\Controllers\Admin\CategoryCon
 $router->get('/admin/products', 'App\Controllers\Admin\ProductController@index');
 $router->get('/admin/products/index', 'App\Controllers\Admin\ProductController@index');
 $router->post('/admin/products/store', 'App\Controllers\Admin\ProductController@store');
+
+// ۱. برای نمایش فرم ویرایش (باید ID محصول را بگیرد)
+// مثال: /admin/products/edit/8
+$router->get('/admin/products/edit/{id}', 'App\Controllers\Admin\ProductController@edit');
+
+// ۲. برای عملیات ذخیره تغییرات (ارسال داده‌ها از فرم ویرایش)
+// مثال: /admin/products/update/8
+$router->post('/admin/products/update/{id}', 'App\Controllers\Admin\ProductController@update');
+
+// ۳. (اختیاری اما لازم) برای حذف محصول
 $router->get('/admin/products/delete/{id}', 'App\Controllers\Admin\ProductController@delete');

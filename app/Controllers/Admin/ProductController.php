@@ -8,97 +8,50 @@ use PDO; // این خط را اضافه کنید
 
 
 class ProductController extends Controller {
+    private $model; // ۱. تعریف ویژگی
+
+    public function __construct() {
+        // ۲. مقداردهی اولیه (این بخش احتمالاً در کد شما فراموش شده یا غلط است)
+        $this->model = new Product(); 
+    }
 
     // لیست محصولات
-    // public function index() {
-    //     $db = Database::getInstance()->getConnection();
-    //     $stmt = $db->prepare("SELECT * FROM products ORDER BY id DESC");
-    //     $stmt->execute();
-    //     $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    public function index() {
+        $db = Database::getInstance()->getConnection();
 
-    //     $data = [
-    //         'title' => 'لیست محصولات',
-    //         'products' => $products
-    //     ];
+        // استفاده از LEFT JOIN برای اینکه اگر محصولی دسته بندی نداشت، باز هم در لیست نمایش داده شود
+        // و استفاده از AS برای نام مستعار دسته بندی
+        $sql = "SELECT 
+                    products.*, 
+                    categories.name AS category_name 
+                FROM 
+                    products 
+                LEFT JOIN 
+                    categories ON products.category_id = categories.id 
+                ORDER BY 
+                    products.id DESC";
 
-    //     $this->render('admin/products/index', $data, 'admin/layouts/admin');
-    // }
+        $stmt = $db->prepare($sql);
+        $stmt->execute();
+        $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // --- متد جدید برای نمایش فرم ساخت محصول ---
-    // public function create() {
-    //     $db = Database::getInstance()->getConnection();
-    //     $stmt = $db->prepare("SELECT * FROM products ORDER BY id DESC");
-    //     $stmt->execute();
-    //     $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $sql = "SELECT * FROM categories ORDER BY id DESC";
 
-    //     $stmt = $db->query("SELECT id, name FROM categories");
-    //     $categories = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        $stmt = $db->prepare($sql);
+        $stmt->execute();
+        $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    //     $data = [
-    //         'title' => 'لیست محصولات',
-    //         'products' => $products,
-    //         'categories' => $categories
-    //     ];
-    //     // نمایش ویوی فرم (مسیر فایل ویو را چک کنید که درست باشد)
-    //     // فرض بر این است که فایل ویو شما در admin/products/create.php قرار دارد
-    //     $this->render('admin/products/create', $data, 'admin/layouts/admin');
-    // }
+        $data = [
+            'title' => 'لیست محصولات',
+            'products' => $products,
+            'categories'=> $categories
+        ];
 
-    // لیست محصولات
-public function index() {
-    $db = Database::getInstance()->getConnection();
+        // echo "<pre>"; print_r($data); echo "</pre>"; 
+        //  die(); 
 
-    // استفاده از LEFT JOIN برای اینکه اگر محصولی دسته بندی نداشت، باز هم در لیست نمایش داده شود
-    // و استفاده از AS برای نام مستعار دسته بندی
-    $sql = "SELECT 
-                products.*, 
-                categories.name AS category_name 
-            FROM 
-                products 
-            LEFT JOIN 
-                categories ON products.category_id = categories.id 
-            ORDER BY 
-                products.id DESC";
-
-    $stmt = $db->prepare($sql);
-    $stmt->execute();
-    $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    $sql = "SELECT * FROM categories ORDER BY id DESC";
-
-    $stmt = $db->prepare($sql);
-    $stmt->execute();
-    $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    $data = [
-        'title' => 'لیست محصولات',
-        'products' => $products,
-        'categories'=> $categories
-    ];
-
-    // echo "<pre>"; print_r($data); echo "</pre>"; 
-    //  die(); 
-
-    $this->render('admin/products/index', $data, 'admin/layouts/admin');
-}
-
-// public function index() {
-//     $db = Database::getInstance()->getConnection();
-
-//     // این کوئری را برای تست استفاده کنید
-//     $sql = "SELECT products.name, categories.name as cat_name 
-//             FROM products 
-//             LEFT JOIN categories ON products.category_id = categories.id";
-
-//     $stmt = $db->prepare($sql);
-//     $stmt->execute();
-//     $test_data = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-//     // این خط را برای تست اضافه کنید تا در صفحه سایت ببینید آیا دیتایی می‌آید یا نه
-//     echo "<pre>"; print_r($test_data); echo "</pre>"; 
-//     die(); 
-// }
-
+        $this->render('admin/products/index', $data, 'admin/layouts/admin');
+    }
 
     // متد برای ذخیره سازی 
     public function store() {
@@ -167,8 +120,68 @@ public function index() {
             $this->sendJsonResponse(['success' => false, 'message' => 'خطای غیرمنتظره: ' . $e->getMessage()], 500);
         }
     }
+
+    // متد برای نمایش صفحه ویرایش محصول   
+    public function edit($id) {
+        // ۱. دریافت اطلاعات محصول بر اساس ID
+        $product = $this->model->findById($id);
+        
+        if (!$product) {
+            die("محصول مورد نظر یافت نشد!");
+        }
+    
+        // ۲. دریافت لیست دسته‌بندی‌ها برای نمایش در فرم
+        $categories = $this->model->getAllCategories();
+    
+        // ۳. ارسال داده‌ها به ویو و استفاده از همان Layout ادمین
+        $data = [
+            'title' => 'ویرایش محصول',
+            'product' => $product,
+            'categories' => $categories
+        ];
+    
+        // فراخوانی متد render با همان Layout که در index استفاده کردی
+        $this->render('admin/products/edit', $data, 'admin/layouts/admin');
+    }
     
 
+    // متد ذخیره تغییرات
+    public function update($id) {
+        // ۱. دریافت داده‌ها و اعتبارسنجی (مشابه متد store)
+        $name = filter_input(INPUT_POST, 'name', FILTER_SANITIZE_STRING);
+        $categoryId = filter_input(INPUT_POST, 'category_id', FILTER_VALIDATE_INT);
+        // ... سایر فیلدها (قیمت، موجودی و ...)
+    
+        // ۲. مدیریت تصویر (بسیار مهم)
+        $currentImage = $_POST['current_image']; // تصویر فعلی که از فرم (input hidden) می‌آید
+        $newImage = $_FILES['image']['name'] ?? '';
+    
+        if (!empty($newImage)) {
+            // اگر کاربر تصویر جدیدی انتخاب کرده:
+            // الف) فایل جدید را آپلود کن
+            // ب) تصویر قدیمی را از پوشه حذف کن (اختیاری اما برای مدیریت فضا بهتر است)
+            $imagePath = $this->uploadImage($_FILES['image']); 
+            $imageToSave = $imagePath;
+        } else {
+            // اگر کاربر چیزی انتخاب نکرد، همان تصویر قبلی بماند
+            $imageToSave = $currentImage;
+        }
+    
+        // ۳. آپدیت در دیتابیس با استفاده از PDO
+        $success = $this->model->update($id, [
+            'name' => $name,
+            'category_id' => $categoryId,
+            'image' => $imageToSave,
+            // ... بقیه فیلدها
+        ]);
+    
+        if ($success) {
+            $this->sendJsonResponse(['success' => true, 'message' => 'محصول با موفقیت ویرایش شد']);
+        } else {
+            $this->sendJsonResponse(['success' => false, 'message' => 'خطا در ویرایش محصول'], 500);
+        }
+    }
+    
     /**
      * یک متد کمکی برای ارسال پاسخ‌های JSON (چون از Fetch استفاده می‌کنیم)
      */

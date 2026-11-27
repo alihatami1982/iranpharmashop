@@ -13,7 +13,7 @@
     </div>
 </header>
             
-<section class="page active" id="page-products">
+<section class="page" id="page-products">
     <div class="table-title">
         <div>
             <h2>فهرست کالاهای آرایشی و بهداشتی فروشگاه</h2>
@@ -144,15 +144,6 @@ document.getElementById('addProductForm').addEventListener('submit', function(e)
 
     // جمع‌آوری داده‌ها از فرم
     const formData = new FormData(this);
-
-    // ارسال داده‌ها به روت استور
-    // توجه: در لوکال اگر پروژه در پوشه iran/public است، آدرس را دقیق بنویسید
-    // اما بهتر است از مسیر نسبی استفاده کنید
-    // fetch('/admin/products/store', {
-    //     method: 'POST',
-    //     body: formData
-    // })
-
     fetch('/iran/public/admin/products/store', {
         method: 'POST',
         body: formData
