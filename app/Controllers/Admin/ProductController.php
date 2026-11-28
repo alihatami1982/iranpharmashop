@@ -166,11 +166,23 @@ class ProductController extends Controller {
             // دریافت اطلاعات فرم
             $data = $_POST;
 
+
+            $oldProduct = $this->model->findById($id);
+
+            if (!$oldProduct) {
+                throw new \Exception('محصول مورد نظر پیدا نشد.');
+            }
+
+            $oldImage = $oldProduct['image'];
+
             // اگر تصویر جدید انتخاب شده باشد
             if (
                 isset($_FILES['image']) &&
                 $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE
             ) {
+
+                $newImageUploaded = false;
+                $imageName = null;
 
                 $file = $_FILES['image'];
 
@@ -231,27 +243,42 @@ class ProductController extends Controller {
                     throw new \Exception('انتقال تصویر به پوشه مقصد ناموفق بود.');
                     }
 
+
+                $newImageUploaded = true;
                 // قرار دادن نام تصویر در اطلاعات ارسالی به مدل
                 $data['image'] = $imageName;
             }
 
-            // به‌روزرسانی اطلاعات محصول
-            $success = $this->model->update($id, $data);
+        // به‌روزرسانی اطلاعات محصول
+        // به‌روزرسانی اطلاعات محصول در دیتابیس
+        $success = $this->model->update($id, $data);
 
-            if ($success) {
+        if ($success) {
 
-                echo json_encode([
-                    'success' => true,
-                    'message' => 'محصول با موفقیت ویرایش شد.'
-                ]);
+            // حذف تصویر قبلی، فقط در صورت آپلود تصویر جدید
+            if ($newImageUploaded && !empty($oldImage)) {
 
-            } else {
+                $uploadDir = dirname(__DIR__, 3) . '/public/uploads/products/';
 
-                echo json_encode([
-                    'success' => false,
-                    'message' => 'تغییری در اطلاعات محصول ایجاد نشد.'
-                ]);
+                $oldImagePath = $uploadDir . basename($oldImage);
+
+                if (is_file($oldImagePath)) {
+                    unlink($oldImagePath);
+                }
             }
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'محصول با موفقیت ویرایش شد.'
+            ]);
+
+        } else {
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'تغییری در اطلاعات محصول ایجاد نشد.'
+            ]);
+        }
 
         } catch (\Throwable $e) {
 
