@@ -69,7 +69,13 @@
 
                                 <td>
                                     <a href="<?= BASE_URL; ?>/admin/products/edit/<?= $product['id']; ?>" class="btn soft small">ویرایش</a>
-                                    <a href="<?= BASE_URL; ?>/admin/products/delete/<?= $product['id']; ?>" class="btn soft btn-danger" onclick="return confirm('آیا مطمئن هستید؟')">حذف</a>
+                                    <!-- <a href="<?= BASE_URL; ?>/admin/products/delete/<?= $product['id']; ?>" class="btn soft btn-danger" onclick="return confirm('آیا مطمئن هستید؟')">حذف</a> -->
+                                    <button
+    type="button"
+    class="btn soft btn-danger delete-product"
+    data-id="<?= $product['id']; ?>">
+    حذف
+</button>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -139,73 +145,96 @@
 </div>
 
 <script>
-document.getElementById('addProductForm').addEventListener('submit', function(e) {
-    e.preventDefault(); // جلوگیری از رفرش شدن خودکار صفحه
+    document.getElementById('addProductForm').addEventListener('submit', function(e) {
+        e.preventDefault(); // جلوگیری از رفرش شدن خودکار صفحه
 
-    // جمع‌آوری داده‌ها از فرم
-    const formData = new FormData(this);
-    fetch('/iran/public/admin/products/store', {
-        method: 'POST',
-        body: formData
-    })
+        // جمع‌آوری داده‌ها از فرم
+        const formData = new FormData(this);
+        fetch('/iran/public/admin/products/store', {
+            method: 'POST',
+            body: formData
+        })
 
-    .then(response => response.json()) // فرض بر این است که سرور JSON برمی‌گرداند
-    .then(data => {
-        if (data.success) {
-            alert('محصول با موفقیت ثبت شد!');
-            closeModal('productModal'); // بستن مودال
-            this.reset(); // خالی کردن فرم
-            location.reload(); // رفرش صفحه برای نمایش محصول جدید در لیست
-        } else {
-            alert('خطا: ' + (data.message || 'خطایی رخ داد'));
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('خطا در ارتباط با سرور!');
+        .then(response => response.json()) // فرض بر این است که سرور JSON برمی‌گرداند
+        .then(data => {
+            if (data.success) {
+                alert('محصول با موفقیت ثبت شد!');
+                closeModal('productModal'); // بستن مودال
+                this.reset(); // خالی کردن فرم
+                location.reload(); // رفرش صفحه برای نمایش محصول جدید در لیست
+            } else {
+                alert('خطا: ' + (data.message || 'خطایی رخ داد'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('خطا در ارتباط با سرور!');
+        });
     });
-});
 </script>
 
-<!-- <div class="modal-backdrop" id="productModal" onclick="backdropClose(event,'productModal')">
-    <div class="modal">
-        <div class="panel-head">
-            <h3>افزودن محصول جدید</h3><button class="mobile-close" onclick="closeModal('productModal')">✕</button>
-        </div>
-        <div class="form-grid">
-            <div class="form-group">
-                <label>نام محصول</label>
-                <input class="field" type="text" name="name" id="name" required placeholder="مثلاً کرم آبرسان">
-            </div>
-            <div class="form-group">
-                <label>دسته‌بندی</label>
-                <select class="field">
-                    <option>مراقبت پوست</option>
-                    <option>آرایش صورت</option>
-                    <option>مراقبت مو</option>
-                    <option>بهداشت فردی</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>قیمت قدیم (ریال)</label>
-                <input class="field" id="old-price" name="old-price" placeholder="۰">
-            </div>
-            <div class="form-group">
-                <label for="price">قیمت اصلی (ریال)</label>
-                <input type="number" class="field" id="price" name="price" required>
-            </div>
-            <div class="form-group"><label>موجودی</label><input class="field" placeholder="۰"></div>
-            <div class="form-group"><label>کد کالا</label><input class="field" placeholder="SKU"></div>
-            
-        </div>
-        <div class="form-group">
-            <label for="description">توضیحات</label>
-            <textarea class="field" id="description" name="description" rows="4"></textarea>
-        </div>
-        <button class="btn" style="margin-top:15px"
-            onclick="alert('این فرم نمایشی است؛ برای ثبت واقعی محصول باید به بک‌اند متصل شود.');closeModal('productModal')">ثبت
-            محصول</button>
-    </div>
-</div> -->
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        document.querySelectorAll('.delete-product').forEach(button => {
+
+            button.addEventListener('click', function () {
+
+                const productId = this.dataset.id;
+
+                if (!confirm('آیا از حذف این محصول اطمینان دارید؟')) {
+                    return;
+                }
+
+                const targetUrl =
+                    '<?= BASE_URL ?>/admin/products/delete/' + productId;
+
+                // جلوگیری از کلیک مجدد
+                button.disabled = true;
+
+                fetch(targetUrl, {
+                    method: 'POST'
+                })
+                .then(async response => {
+
+                    const data = await response.json();
+
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.message || 'حذف محصول ناموفق بود.');
+                    }
+
+                    return data;
+                })
+                .then(data => {
+
+                    alert(data.message);
+
+                    // حذف ردیف محصول از جدول
+                    const row = button.closest('tr');
+
+                    if (row) {
+                        row.remove();
+                    }
+
+                })
+                .catch(error => {
+
+                    console.error(error);
+
+                    alert('خطا: ' + error.message);
+
+                    button.disabled = false;
+
+                });
+
+            });
+
+        });
+
+    });
+</script>
+
+
        
             

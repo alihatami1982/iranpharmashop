@@ -294,8 +294,56 @@ class ProductController extends Controller {
     }
 
     // متد برای حذف
-    public function delete($id) {
-        // بعداً اینجا کد حذف را می‌نویسیم
+    public function delete($id){
+        header('Content-Type: application/json; charset=utf-8');
+
+        try {
+
+            // دریافت اطلاعات محصول قبل از حذف
+            $product = $this->model->findById($id);
+
+            if (!$product) {
+                throw new \Exception('محصول موردنظر پیدا نشد.');
+            }
+
+            // نام تصویر محصول
+            $imageName = $product['image'];
+
+            // حذف محصول از دیتابیس
+            $success = $this->model->delete($id);
+
+            if (!$success) {
+                throw new \Exception('حذف محصول از دیتابیس انجام نشد.');
+            }
+
+            // حذف تصویر محصول از سرور
+            if (!empty($imageName)) {
+
+                $uploadDir = dirname(__DIR__, 3) . '/public/uploads/products/';
+
+                $imagePath = $uploadDir . basename($imageName);
+
+                if (is_file($imagePath)) {
+                    unlink($imagePath);
+                }
+            }
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'محصول با موفقیت حذف شد.'
+            ]);
+
+        } catch (\Throwable $e) {
+
+            http_response_code(400);
+
+            echo json_encode([
+                'success' => false,
+                'message' => $e->getMessage()
+            ]);
+        }
+
+        exit;
     }
 }
 

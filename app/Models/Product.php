@@ -110,8 +110,14 @@ class Product {
     }
 
     public function delete($id) {
-        $stmt = $this->db->prepare("DELETE FROM products WHERE id = ?");
-        return $stmt->execute([$id]);
+        $sql = "DELETE FROM products WHERE id = :id";
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':id' => $id
+        ]);
+
+        return $stmt->rowCount() > 0;
     }
     
 }

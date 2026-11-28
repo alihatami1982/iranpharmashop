@@ -32,4 +32,4 @@ $router->get('/admin/products/edit/{id}', 'App\Controllers\Admin\ProductControll
 $router->post('/admin/products/update/{id}', 'App\Controllers\Admin\ProductController@update');
 
 // ۳. (اختیاری اما لازم) برای حذف محصول
-$router->get('/admin/products/delete/{id}', 'App\Controllers\Admin\ProductController@delete');
+$router->post('/admin/products/delete/{id}', 'App\Controllers\Admin\ProductController@delete');
