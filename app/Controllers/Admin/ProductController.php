@@ -11,8 +11,18 @@ class ProductController extends Controller {
     private $model; // ۱. تعریف ویژگی
 
     public function __construct() {
-        // ۲. مقداردهی اولیه (این بخش احتمالاً در کد شما فراموش شده یا غلط است)
+        // ۲. مقداردهی اولیه 
         $this->model = new Product(); 
+    }
+
+        /**
+     * یک متد کمکی برای ارسال پاسخ‌های JSON (چون از Fetch استفاده می‌کنیم)
+     */
+    private function sendJsonResponse($data, $statusCode = 200) {
+        http_response_code($statusCode);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($data);
+        exit; // حتماً باید خروج کنیم تا چیزی بعد از JSON چاپ نشود
     }
 
     // لیست محصولات
@@ -86,6 +96,7 @@ class ProductController extends Controller {
             
             $fileExtension = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
             $mainImageName = uniqid('prod_') . '.' . $fileExtension;
+
             move_uploaded_file($_FILES['image']['tmp_name'], $uploadDir . $mainImageName);
         }
     
@@ -145,54 +156,115 @@ class ProductController extends Controller {
     }
     
 
-    // متد ذخیره تغییرات
-    public function update($id) {
-        // ۱. دریافت داده‌ها و اعتبارسنجی (مشابه متد store)
-        $name = filter_input(INPUT_POST, 'name', FILTER_SANITIZE_STRING);
-        $categoryId = filter_input(INPUT_POST, 'category_id', FILTER_VALIDATE_INT);
-        // ... سایر فیلدها (قیمت، موجودی و ...)
-    
-        // ۲. مدیریت تصویر (بسیار مهم)
-        $currentImage = $_POST['current_image']; // تصویر فعلی که از فرم (input hidden) می‌آید
-        $newImage = $_FILES['image']['name'] ?? '';
-    
-        if (!empty($newImage)) {
-            // اگر کاربر تصویر جدیدی انتخاب کرده:
-            // الف) فایل جدید را آپلود کن
-            // ب) تصویر قدیمی را از پوشه حذف کن (اختیاری اما برای مدیریت فضا بهتر است)
-            $imagePath = $this->uploadImage($_FILES['image']); 
-            $imageToSave = $imagePath;
-        } else {
-            // اگر کاربر چیزی انتخاب نکرد، همان تصویر قبلی بماند
-            $imageToSave = $currentImage;
-        }
-    
-        // ۳. آپدیت در دیتابیس با استفاده از PDO
-        $success = $this->model->update($id, [
-            'name' => $name,
-            'category_id' => $categoryId,
-            'image' => $imageToSave,
-            // ... بقیه فیلدها
-        ]);
-    
-        if ($success) {
-            $this->sendJsonResponse(['success' => true, 'message' => 'محصول با موفقیت ویرایش شد']);
-        } else {
-            $this->sendJsonResponse(['success' => false, 'message' => 'خطا در ویرایش محصول'], 500);
-        }
-    }
-    
-    /**
-     * یک متد کمکی برای ارسال پاسخ‌های JSON (چون از Fetch استفاده می‌کنیم)
-     */
-    private function sendJsonResponse($data, $statusCode = 200) {
-        http_response_code($statusCode);
-        header('Content-Type: application/json');
-        echo json_encode($data);
-        exit; // حتماً باید خروج کنیم تا چیزی بعد از JSON چاپ نشود
-    }
+    // متد ذخیره تغییرات ویرایش شده
+    public function update($id)
+    {
+        header('Content-Type: application/json; charset=utf-8');
 
+        try {
 
+            // دریافت اطلاعات فرم
+            $data = $_POST;
+
+            // اگر تصویر جدید انتخاب شده باشد
+            if (
+                isset($_FILES['image']) &&
+                $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE
+            ) {
+
+                $file = $_FILES['image'];
+
+                // بررسی خطای آپلود
+                if ($file['error'] !== UPLOAD_ERR_OK) {
+                    throw new \Exception('خطا در آپلود تصویر.');
+                }
+
+                // بررسی نوع واقعی فایل
+                $mimeType = mime_content_type($file['tmp_name']);
+
+                $allowedTypes = [
+                    'image/jpeg' => 'jpg',
+                    'image/png'  => 'png',
+                    'image/webp' => 'webp'
+                ];
+
+                if (!isset($allowedTypes[$mimeType])) {
+                    throw new \Exception('فرمت تصویر باید JPG، PNG یا WEBP باشد.');
+                }
+
+                // محدودیت حجم: ۲ مگابایت
+                if ($file['size'] > 2 * 1024 * 1024) {
+                    throw new \Exception('حجم تصویر نباید بیشتر از ۲ مگابایت باشد.');
+                }
+
+                // نام تصادفی تصویر
+                $extension = $allowedTypes[$mimeType];
+
+                $imageName = bin2hex(random_bytes(16)) . '.' . $extension;
+
+                // مسیر پوشه آپلود
+            
+                $uploadDir = dirname(__DIR__, 3) . '/public/uploads/products/';
+                // ایجاد پوشه در صورت نبودن
+                if (!is_dir($uploadDir)) {
+                    if (!mkdir($uploadDir, 0755, true)) {
+                        throw new \Exception('امکان ایجاد پوشه تصاویر وجود ندارد.');
+                    }
+                }
+
+                // انتقال تصویر
+                // مسیر نهایی ذخیره تصویر
+                $destination = $uploadDir . $imageName;
+
+                // بررسی وجود پوشه
+                if (!is_dir($uploadDir)) {
+                    throw new \Exception('پوشه آپلود پیدا نشد: ' . $uploadDir);
+                }
+
+                // بررسی مجوز نوشتن
+                if (!is_writable($uploadDir)) {
+                    throw new \Exception('پوشه آپلود مجوز نوشتن ندارد.');
+                }
+
+                // انتقال فایل
+                if (!move_uploaded_file($file['tmp_name'], $destination)) {
+                    throw new \Exception('انتقال تصویر به پوشه مقصد ناموفق بود.');
+                    }
+
+                // قرار دادن نام تصویر در اطلاعات ارسالی به مدل
+                $data['image'] = $imageName;
+            }
+
+            // به‌روزرسانی اطلاعات محصول
+            $success = $this->model->update($id, $data);
+
+            if ($success) {
+
+                echo json_encode([
+                    'success' => true,
+                    'message' => 'محصول با موفقیت ویرایش شد.'
+                ]);
+
+            } else {
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'تغییری در اطلاعات محصول ایجاد نشد.'
+                ]);
+            }
+
+        } catch (\Throwable $e) {
+
+            http_response_code(400);
+
+            echo json_encode([
+                'success' => false,
+                'message' => $e->getMessage()
+            ]);
+        }
+
+        exit;
+    }
 
     // متد برای حذف
     public function delete($id) {

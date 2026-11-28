@@ -21,7 +21,8 @@
 
     <div class="card panel">
         <!-- تگ فرم باید بیرون از grid باشد تا ستون‌های داخل آن بتوانند به درستی چیده شوند -->
-        <form id="editProductForm" enctype="multipart/form-data">
+        <!-- <form id="editProductForm" method="POST"> -->
+        <form id="editProductForm" method="POST" enctype="multipart/form-data">
             <div class="form-grid">
             
             <!-- ستون اول (اطلاعات اصلی محصول) -->
@@ -30,10 +31,11 @@
                 
                 <!-- شناسه محصول برای ارسال به متد update -->
                 <input type="hidden" name="id" value="<?= $product['id'] ?>">
+                
 
                 <div class="form-group">
                     <label>نام محصول</label>
-                    <input type="text" name="name" class="field" placeholder="<?= htmlspecialchars($product['name']) ?>">
+                    <input type="text" name="name" class="field" value="<?= htmlspecialchars($product['name']) ?>" required>
                 </div>
 
                 <div class="form-group">
@@ -50,22 +52,22 @@
                 <div class="form-row"> <!-- استفاده از یک ردیف برای قیمت‌ها در دسکتاپ -->
                     <div class="form-group">
                         <label>قیمت قدیم</label>
-                        <input type="number" name="old_price" class="field" placeholder="<?= htmlspecialchars($product['old_price']) ?>">
+                        <input type="number" name="old_price" class="field" value="<?= htmlspecialchars($product['old_price']) ?>">
                     </div>
                     <div class="form-group">
                         <label>قیمت جدید</label>
-                        <input type="number" name="price" class="field" placeholder="<?= htmlspecialchars($product['price']) ?>">
+                        <input type="number" name="price" class="field" value="<?= htmlspecialchars($product['price']) ?>" required>
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
                         <label>موجودی</label>
-                        <input type="number" name="stock" class="field" placeholder="<?= htmlspecialchars($product['stock']) ?>">
+                        <input type="number" name="stock" class="field" value="<?= htmlspecialchars($product['stock']) ?>">
                     </div>
                     <div class="form-group">
                         <label>کد کالا</label>
-                        <input type="text" name="sku" class="field" placeholder="<?= htmlspecialchars($product['sku']) ?>">
+                        <input type="text" name="sku" class="field" value="<?= htmlspecialchars($product['sku']) ?>">
                     </div>
                 </div>
 
@@ -100,8 +102,58 @@
                 </div>
             </div>
 
-        </div> <!-- پایان form-grid -->
-    </form>
+            </div> <!-- پایان form-grid -->
+        </form>
 </div>
 
 </section>
+
+<script>
+    document.getElementById('editProductForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        const productId = document.querySelector('input[name="id"]').value;
+        const targetUrl = '<?= BASE_URL ?>/admin/products/update/' + productId;
+
+        // console.log("ارسال درخواست به: " + targetUrl);
+
+        fetch(targetUrl, {
+            method: 'POST',
+            body: formData
+        })
+        .then(async response => {
+
+    const rawText = await response.text();
+
+    let data;
+
+    try {
+        data = JSON.parse(rawText);
+    } catch (error) {
+        console.error('پاسخ نامعتبر سرور:', rawText);
+        throw new Error('پاسخ سرور JSON معتبر نیست.');
+    }
+
+    if (!response.ok || !data.success) {
+        throw new Error(data.message || 'خطا در ذخیره اطلاعات');
+    }
+
+    return data;
+    })
+    .then(data => {
+
+    alert('محصول با موفقیت بروزرسانی شد!');
+
+    // window.location.href = '<?= BASE_URL ?>/admin/products';
+
+    })
+    .catch(error => {
+
+    console.error('Error:', error);
+
+    alert('خطا: ' + error.message);
+
+    });
+    });
+</script>

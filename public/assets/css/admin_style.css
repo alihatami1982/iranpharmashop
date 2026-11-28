@@ -1071,5 +1071,6 @@ tbody tr:last-child td {
 
     .border{
         border: 1px solid red !important;
+        border-radius: 5px;
     }
 }

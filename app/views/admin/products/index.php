@@ -13,7 +13,7 @@
     </div>
 </header>
             
-<section class="page" id="page-products">
+<section class="page active" id="page-products">
     <div class="table-title">
         <div>
             <h2>فهرست کالاهای آرایشی و بهداشتی فروشگاه</h2>
