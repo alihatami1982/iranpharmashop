@@ -63,7 +63,7 @@ class Product {
         ]);
     }
 
-
+    // متد بروزرسانی محصول
     public function update($id, $data) {
         // ساختن کوئری داینامیک برای آپدیت (برای اینکه اگر فیلدی فرستاده نشد، بقیه تغییر نکنند)
         $fields = [];
@@ -108,7 +108,7 @@ class Product {
         $stmt = $this->db->prepare($sql);
         return $stmt->execute($params);
     }
-
+    // متد حذف کالا
     public function delete($id) {
         $sql = "DELETE FROM products WHERE id = :id";
         $stmt = $this->db->prepare($sql);
@@ -118,6 +118,21 @@ class Product {
         ]);
 
         return $stmt->rowCount() > 0;
+    }
+
+    // متد غیرفعال‌سازی محصول و فعال‌سازی مجدد.
+    public function changeStatus($id, $status)
+    {
+        $sql = "UPDATE products
+                SET is_active = :status
+                WHERE id = :id";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ':status' => $status,
+            ':id' => $id
+        ]);
     }
     
 }

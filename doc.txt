@@ -251,7 +251,6 @@ sendJsonResponse: چون جاوااسکریپت شما با response.json() من
 
 در فرم ویرایش، باید یک `input type="hidden"` برای نگه داشتن نام تصویر فعلی اضافه کنید:
 
-
 روت ویرایش محصول
 مشکل دقیقاً مشخص شد! کلاس Router شما بسیار ساده است و فقط از تطبیق دقیق رشته‌ها (Exact String Matching) استفاده می‌کند.
 
@@ -274,3 +273,270 @@ sendJsonResponse: چون جاوااسکریپت شما با response.json() من
 نکته مهم این است که تصویر قدیمی فقط زمانی حذف شود که تصویر جدید با موفقیت ذخیره شده و اطلاعات محصول نیز با موفقیت در دیتابیس به‌روزرسانی شده باشد.
 
 همچنین اگر کاربر تصویر جدیدی انتخاب نکرد، تصویر قبلی باید دست‌نخورده باقی بماند.
+
+نتیجه نهایی در پنل ایران
+نمونه نمایش عملیات محصولات
+
+پیشنهاد مهم من: حذف دائمی را برای محصولات آزمایشی یا اشتباهی نگه دار؛ برای محصولاتی که قبلاً فروخته شده‌اند، غیرفعال‌سازی انتخاب بسیار بهتری است. همچنین بهتر است در صفحه مدیریت، محصولات غیرفعال همچنان قابل مشاهده و جستجو باشند.
+
+
+##فعال‌سازی و غیرفعال‌سازی محصول
+در فروشگاه واقعی معمولاً بهتر است محصولات فروخته‌شده را به‌جای حذف دائمی، غیرفعال کنیم.
+دکمه این را هم برام بگذار
+حتماً. اتفاقاً برای پنل مدیریت فروشگاه ایران بهتر است دو امکان داشته باشیم:
+
+غیرفعال‌سازی محصول: محصول از فروشگاه و فهرست محصولات قابل خرید خارج می‌شود، اما اطلاعات، تصویر و سوابق سفارش‌هایش باقی می‌ماند.
+
+فعال‌سازی مجدد: هر زمان خواستی محصول دوباره در فروشگاه نمایش داده می‌شود.
+
+حتماً. اتفاقاً برای پنل مدیریت فروشگاه ایران بهتر است دو امکان داشته باشیم:
+
+- **غیرفعال‌سازی محصول:** محصول از فروشگاه و فهرست محصولات قابل خرید خارج می‌شود، اما اطلاعات، تصویر و سوابق سفارش‌هایش باقی می‌ماند.
+- **فعال‌سازی مجدد:** هر زمان خواستی محصول دوباره در فروشگاه نمایش داده می‌شود.
+
+این قابلیت را هم با AJAX و بدون رفرش صفحه پیاده‌سازی می‌کنیم.
+
+## **۱. اضافه کردن ستون وضعیت به دیتابیس**
+
+ابتدا در جدول `products` یک ستون به نام `is_active` اضافه کن:
+
+```
+ALTER TABLE products
+ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1;
+```
+
+مقدار `1` یعنی فعال و مقدار `0` یعنی غیرفعال.
+
+## **۲. اضافه کردن Route**
+
+در فایل Routeها این مسیر را اضافه کن:
+
+```
+$router->post(
+    '/admin/products/change-status/{id}',
+    'App\Controllers\Admin\ProductController@changeStatus'
+);
+```
+
+## **۳. اضافه کردن متد به مدل Product**
+
+در فایل `Product.php` و داخل کلاس مدل، این متد را اضافه کن:
+
+```
+public function changeStatus($id, $status)
+{
+    $sql = "UPDATE products
+            SET is_active = :status
+            WHERE id = :id";
+
+    $stmt = $this->db->prepare($sql);
+
+    return $stmt->execute([
+        ':status' => $status,
+        ':id' => $id
+    ]);
+}
+```
+
+## **۴. اضافه کردن متد به کنترلر**
+
+در فایل `ProductController.php` این متد را اضافه کن:
+
+```
+public function changeStatus($id)
+{
+    header('Content-Type: application/json; charset=utf-8');
+
+    try {
+
+        $status = $_POST['status'] ?? null;
+
+        if (!in_array((string)$status, ['0', '1'], true)) {
+            throw new \Exception('وضعیت ارسالی معتبر نیست.');
+        }
+
+        $success = $this->model->changeStatus($id, (int)$status);
+
+        if ($success) {
+
+            echo json_encode([
+                'success' => true,
+                'message' => $status == 1
+                    ? 'محصول با موفقیت فعال شد.'
+                    : 'محصول با موفقیت غیرفعال شد.',
+                'status' => (int)$status
+            ]);
+
+        } else {
+
+            throw new \Exception('تغییر وضعیت محصول انجام نشد.');
+
+        }
+
+    } catch (\Throwable $e) {
+
+        http_response_code(400);
+
+        echo json_encode([
+            'success' => false,
+            'message' => $e->getMessage()
+        ]);
+    }
+
+    exit;
+}
+```
+
+## **۵. اصلاح ستون وضعیت و دکمه‌های عملیات در جدول**
+
+در کد HTML جدول محصولات، این قسمت را پیدا کن:
+
+```
+<td><span class="status">فعال</span></td>
+```
+
+و با این جایگزین کن:
+
+```
+<td>
+    <?php if ((int)$product['is_active'] === 1): ?>
+
+        <span class="status active-status">فعال</span>
+
+    <?php else: ?>
+
+        <span class="status inactive-status">غیرفعال</span>
+
+    <?php endif; ?>
+</td>
+```
+
+حالا در قسمت عملیات، کد دکمه‌ها را به شکل زیر تغییر بده:
+
+```
+<td>
+    <a href="<?= BASE_URL; ?>/admin/products/edit/<?= $product['id']; ?>"
+       class="btn soft small">
+        ویرایش
+    </a>
+
+    <?php if ((int)$product['is_active'] === 1): ?>
+
+        <button
+            type="button"
+            class="btn soft btn-warning change-status"
+            data-id="<?= $product['id']; ?>"
+            data-status="0">
+            غیرفعال‌سازی
+        </button>
+
+    <?php else: ?>
+
+        <button
+            type="button"
+            class="btn soft btn-success change-status"
+            data-id="<?= $product['id']; ?>"
+            data-status="1">
+            فعال‌سازی
+        </button>
+
+    <?php endif; ?>
+
+    <button
+        type="button"
+        class="btn soft btn-danger delete-product"
+        data-id="<?= $product['id']; ?>">
+        حذف
+    </button>
+</td>
+```
+
+## **۶. JavaScript تغییر وضعیت**
+
+این کد را در انتهای صفحه لیست محصولات قرار بده:
+
+```
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    document.querySelectorAll('.change-status').forEach(button => {
+
+        button.addEventListener('click', async function () {
+
+            const productId = this.dataset.id;
+            const newStatus = this.dataset.status;
+
+            const message = newStatus === '0'
+                ? 'آیا از غیرفعال کردن این محصول اطمینان دارید؟'
+                : 'آیا می‌خواهید این محصول دوباره فعال شود؟';
+
+            if (!confirm(message)) {
+                return;
+            }
+
+            button.disabled = true;
+
+            const formData = new FormData();
+            formData.append('status', newStatus);
+
+            try {
+
+                const response = await fetch(
+                    '<?= BASE_URL ?>/admin/products/change-status/' + productId,
+                    {
+                        method: 'POST',
+                        body: formData
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || 'تغییر وضعیت ناموفق بود.');
+                }
+
+                // به‌روزرسانی صفحه برای نمایش دکمه و وضعیت جدید
+                location.reload();
+
+            } catch (error) {
+
+                alert('خطا: ' + error.message);
+
+                button.disabled = false;
+
+            }
+
+        });
+
+    });
+
+});
+</script>
+```
+
+فعلاً بعد از تغییر وضعیت صفحه رفرش می‌شود تا دکمه و برچسب وضعیت جدید نمایش داده شوند. اگر بخواهی، بعداً می‌توانیم همین قسمت را هم کاملاً بدون رفرش پیاده کنیم.
+
+## **۷. نکته بسیار مهم: مخفی کردن محصولات غیرفعال از فروشگاه**
+
+این قسمت را فراموش نکن!
+
+در کوئری‌ای که محصولات را برای مشتریان نمایش می‌دهد، باید شرط زیر را اضافه کنی:
+
+```
+WHERE is_active = 1
+```
+
+مثلاً:
+
+```
+SELECT *
+FROM products
+WHERE is_active = 1
+ORDER BY id DESC
+```
+
+البته در کوئری‌های دارای شرط `WHERE` فعلی، باید شرط جدید را با `AND` اضافه کنی.
+
+
+
+**پیشنهاد مهم من:** حذف دائمی را برای محصولات آزمایشی یا اشتباهی نگه دار؛ برای محصولاتی که قبلاً فروخته شده‌اند، غیرفعال‌سازی انتخاب بسیار بهتری است. همچنین بهتر است در صفحه مدیریت، محصولات غیرفعال همچنان قابل مشاهده و جستجو باشند.

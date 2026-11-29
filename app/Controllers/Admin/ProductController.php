@@ -345,5 +345,49 @@ class ProductController extends Controller {
 
         exit;
     }
+
+    // متد غیرفعال‌سازی محصول و فعال‌سازی مجدد.
+    public function changeStatus($id)
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        try {
+
+            $status = $_POST['status'] ?? null;
+
+            if (!in_array((string)$status, ['0', '1'], true)) {
+                throw new \Exception('وضعیت ارسالی معتبر نیست.');
+            }
+
+            $success = $this->model->changeStatus($id, (int)$status);
+
+            if ($success) {
+
+                echo json_encode([
+                    'success' => true,
+                    'message' => $status == 1
+                        ? 'محصول با موفقیت فعال شد.'
+                        : 'محصول با موفقیت غیرفعال شد.',
+                    'status' => (int)$status
+                ]);
+
+            } else {
+
+                throw new \Exception('تغییر وضعیت محصول انجام نشد.');
+
+            }
+
+        } catch (\Throwable $e) {
+
+            http_response_code(400);
+
+            echo json_encode([
+                'success' => false,
+                'message' => $e->getMessage()
+            ]);
+        }
+
+        exit;
+    }
 }
 

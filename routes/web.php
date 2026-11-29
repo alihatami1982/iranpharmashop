@@ -33,3 +33,6 @@ $router->post('/admin/products/update/{id}', 'App\Controllers\Admin\ProductContr
 
 // ۳. (اختیاری اما لازم) برای حذف محصول
 $router->post('/admin/products/delete/{id}', 'App\Controllers\Admin\ProductController@delete');
+
+// روت برای غیرفعال‌سازی محصول و فعال‌سازی مجدد تا محصول دوباره در فروشگاه نمایش داده شود.
+$router->post('/admin/products/change-status/{id}', 'App\Controllers\Admin\ProductController@changeStatus');

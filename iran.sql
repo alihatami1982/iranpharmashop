@@ -81,7 +81,7 @@ ALTER TABLE `products` ADD `old_price` INT(10) NOT NULL DEFAULT '0' COMMENT 'ق�
 ALTER TABLE `products` ADD `stock` INT(5) NOT NULL COMMENT 'موجودی' AFTER `price`;
 ALTER TABLE `products` ADD `sku` VARCHAR(8) CHARACTER SET utf8 COLLATE utf8_persian_ci NOT NULL COMMENT 'کد کالا' AFTER `category`;
 ALTER TABLE `products` CHANGE `category` `category_id` INT(5) UNSIGNED NULL DEFAULT NULL COMMENT 'دسته بندی هر محصول';
-
+ALTER TABLE products ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1;
 --
 -- Dumping data for table `products`
 --

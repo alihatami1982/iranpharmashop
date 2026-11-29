@@ -65,17 +65,52 @@
                                 <td><?= number_format($product['price']); ?></td>
                                 <td><?= $product['stock']; ?></td>
                                 <td><?= $product['sku']; ?></td>
-                                <td><span class="status">فعال</span></td>
+                                <td>
+                                    <?php if ((int)$product['is_active'] === 1): ?>
+
+                                        <span class="status active-status">فعال</span>
+
+                                    <?php else: ?>
+
+                                        <span class="status inactive-status">غیرفعال</span>
+
+                                    <?php endif; ?>
+                                </td>
 
                                 <td>
-                                    <a href="<?= BASE_URL; ?>/admin/products/edit/<?= $product['id']; ?>" class="btn soft small">ویرایش</a>
-                                    <!-- <a href="<?= BASE_URL; ?>/admin/products/delete/<?= $product['id']; ?>" class="btn soft btn-danger" onclick="return confirm('آیا مطمئن هستید؟')">حذف</a> -->
+                                    <a href="<?= BASE_URL; ?>/admin/products/edit/<?= $product['id']; ?>"
+                                    class="btn soft small">
+                                        ویرایش
+                                    </a>
+
+                                    <?php if ((int)$product['is_active'] === 1): ?>
+
+                                        <button
+                                            type="button"
+                                            class="btn soft btn-warning change-status"
+                                            data-id="<?= $product['id']; ?>"
+                                            data-status="0">
+                                            غیرفعال‌سازی
+                                        </button>
+
+                                    <?php else: ?>
+
+                                        <button
+                                            type="button"
+                                            class="btn soft btn-success change-status"
+                                            data-id="<?= $product['id']; ?>"
+                                            data-status="1">
+                                            فعال‌سازی
+                                        </button>
+
+                                    <?php endif; ?>
+
                                     <button
-    type="button"
-    class="btn soft btn-danger delete-product"
-    data-id="<?= $product['id']; ?>">
-    حذف
-</button>
+                                        type="button"
+                                        class="btn soft btn-danger delete-product"
+                                        data-id="<?= $product['id']; ?>">
+                                        حذف
+                                    </button>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -144,6 +179,7 @@
     </div>
 </div>
 
+<!-- کد جاوا برای ثبت محصول جدید. -->
 <script>
     document.getElementById('addProductForm').addEventListener('submit', function(e) {
         e.preventDefault(); // جلوگیری از رفرش شدن خودکار صفحه
@@ -174,6 +210,7 @@
 </script>
 
 
+<!-- کد جاوا برای حذف کردن محصول. -->
 <script>
     document.addEventListener('DOMContentLoaded', function () {
 
@@ -235,6 +272,63 @@
     });
 </script>
 
+<!-- کد جاوا برای غیرفعال‌سازی محصول و فعال‌سازی مجدد. -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        document.querySelectorAll('.change-status').forEach(button => {
+
+            button.addEventListener('click', async function () {
+
+                const productId = this.dataset.id;
+                const newStatus = this.dataset.status;
+
+                const message = newStatus === '0'
+                    ? 'آیا از غیرفعال کردن این محصول اطمینان دارید؟'
+                    : 'آیا می‌خواهید این محصول دوباره فعال شود؟';
+
+                if (!confirm(message)) {
+                    return;
+                }
+
+                button.disabled = true;
+
+                const formData = new FormData();
+                formData.append('status', newStatus);
+
+                try {
+
+                    const response = await fetch(
+                        '<?= BASE_URL ?>/admin/products/change-status/' + productId,
+                        {
+                            method: 'POST',
+                            body: formData
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.message || 'تغییر وضعیت ناموفق بود.');
+                    }
+
+                    // به‌روزرسانی صفحه برای نمایش دکمه و وضعیت جدید
+                    location.reload();
+
+                } catch (error) {
+
+                    alert('خطا: ' + error.message);
+
+                    button.disabled = false;
+
+                }
+
+            });
+
+        });
+
+    });
+</script>
 
        
             
