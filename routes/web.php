@@ -11,12 +11,24 @@ $router->get('/contact', 'App\Controllers\Frontend\ContactController@index');
 $router->post('/contact/send', 'App\Controllers\Frontend\ContactController@send');
 
 
-// روت‌های بخش مدیریت/مدیریت دسته ها (Admin/categories)
+
+
+// روت‌های بخش مدیریت
+$router->get('/admin/dashboard', 'App\Controllers\Admin\DashboardController@index');
+
+// مدیریت دسته ها (Admin/categories)
 $router->get('/admin/categories', 'App\Controllers\Admin\CategoryController@index');
 $router->get('/admin/categories/create', 'App\Controllers\Admin\CategoryController@create'); 
 $router->post('/admin/categories/store', 'App\Controllers\Admin\CategoryController@store');
-$router->get('/admin/categories/delete/{id}', 'App\Controllers\Admin\CategoryController@delete');
+// $router->get('/admin/categories/delete/{id}', 'App\Controllers\Admin\CategoryController@delete');
+// ویرایش دسته‌بندی
+$router->get('/admin/categories/edit/{id}', 'App\Controllers\Admin\CategoryController@edit');
 
+// حذف دسته‌بندی - تغییر از GET به POST
+$router->post('/admin/categories/delete/{id}', 'App\Controllers\Admin\CategoryController@delete');
+
+// تغییر وضعیت دسته‌بندی
+$router->post('/admin/categories/change-status/{id}', 'App\Controllers\Admin\CategoryController@changeStatus');
 
 // روت‌های محصولات
 $router->get('/admin/products', 'App\Controllers\Admin\ProductController@index');

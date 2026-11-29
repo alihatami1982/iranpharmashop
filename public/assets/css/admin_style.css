@@ -1065,12 +1065,4 @@ tbody tr:last-child td {
         grid-template-columns: 1fr
     }
 
-    .mb-2{
-        margin-bottom: 2px;
-    }
-
-    .border{
-        border: 1px solid red !important;
-        border-radius: 5px;
-    }
 }

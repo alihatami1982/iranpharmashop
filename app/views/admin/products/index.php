@@ -2,8 +2,8 @@
 <header class="welcome">
     <button class="hamb" onclick="toggleMenu()" aria-label="باز کردن منو">☰</button>
     <div class="title">
-        <h1 id="topTitle">داشبورد</h1>
-        <p id="topSubtitle">نمای کلی فروشگاه شما</p>
+        <h1 id="topTitle">لیست محصولات</h1>
+        <p id="topSubtitle">نمای کلی محصولات فروشگاه شما</p>
     </div>
     <div class="search"><span>⌕</span><input placeholder="جستجو در پنل..."></div>
     <button class="icon-btn" aria-label="اعلان‌ها">♧<i class="dot"></i></button>

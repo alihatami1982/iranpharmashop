@@ -35,6 +35,9 @@ CREATE TABLE `categories` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_persian_ci;
 
+
+-- برای دکمه فعال‌سازی و غیرفعال‌سازی باید جدول دسته‌بندی‌ها ستون زیر را داشته باشد:
+ALTER TABLE categories ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1;
 --
 -- Dumping data for table `categories`
 --
