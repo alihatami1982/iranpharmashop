@@ -23,6 +23,7 @@ $router->post('/admin/categories/store', 'App\Controllers\Admin\CategoryControll
 // $router->get('/admin/categories/delete/{id}', 'App\Controllers\Admin\CategoryController@delete');
 // ویرایش دسته‌بندی
 $router->get('/admin/categories/edit/{id}', 'App\Controllers\Admin\CategoryController@edit');
+$router->post('/admin/categories/update/{id}', 'App\Controllers\Admin\CategoryController@update');
 
 // حذف دسته‌بندی - تغییر از GET به POST
 $router->post('/admin/categories/delete/{id}', 'App\Controllers\Admin\CategoryController@delete');

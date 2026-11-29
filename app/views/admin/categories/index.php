@@ -18,7 +18,8 @@
         <h2>فهرست دسته‌بندی‌های فروشگاه</h2>
             <p>گروه‌بندی محصولات فروشگاه</p>
         </div>
-        <button class="btn" onclick="openModal('categoryModal')">  ＋ دسته‌بندی جدید</button>
+        <!-- <button class="btn" onclick="openModal('categoryModal')">  ＋ دسته‌بندی جدید</button> -->
+        <button class="btn" type="button" onclick="openCategoryModal()"> ＋ دسته‌بندی جدید </button>
     </div>
 
     <style>
@@ -93,10 +94,23 @@
                     <div class="category-actions">
 
                         <!-- ویرایش -->
-                        <a href="<?= BASE_URL ?>/admin/categories/edit/<?= (int)$cat['id']; ?>"
+                        <!-- <a href="<?= BASE_URL ?>/admin/categories/edit/<?= (int)$cat['id']; ?>"
                         class="btn small btn-edit">
                             ✏️ ویرایش
-                        </a>
+                        </a> -->
+                        <div class="category-actions">
+
+                            <button type="button"
+                                    class="btn small btn-edit"
+                                    onclick="editCategory(
+                                        <?= (int)$cat['id'] ?>,
+                                        <?= htmlspecialchars(json_encode($cat['name']), ENT_QUOTES, 'UTF-8') ?>,
+                                        <?= (int)($cat['parent_id'] ?? 0) ?>
+                                    )">
+                                ✏️ ویرایش
+                            </button>
+
+                        </div>
 
                         <!-- حذف -->
                         <form action="<?= BASE_URL ?>/admin/categories/delete/<?= (int)$cat['id']; ?>"
@@ -170,7 +184,7 @@
     <div class="modal">
 
         <div class="panel-head">
-            <h3>افزودن دسته‌بندی جدید</h3>
+            <h3 id="categoryModalTitle">افزودن دسته‌بندی جدید</h3>
 
             <button class="mobile-close"
                     type="button"
@@ -181,20 +195,18 @@
 
         <form action="<?= BASE_URL ?>/admin/categories/store"
               method="POST"
-              id="addCategoryForm">
+              id="categoryForm">
 
             <div class="form-grid">
 
                 <div class="form-group">
                     <label for="category-name">نام دسته‌بندی</label>
-
-                    <input
-                        class="field"
-                        type="text"
-                        name="name"
-                        id="category-name"
-                        required
-                        placeholder="مثلاً مراقبت از پوست">
+                    <input class="field"
+                           type="text"
+                           name="name"
+                           id="category-name"
+                           required
+                           placeholder="مثلاً مراقبت از پوست">
                 </div>
 
                 <div class="form-group">
@@ -217,19 +229,9 @@
 
             </div>
 
-            <div class="form-group">
-                <label for="category-description">توضیحات</label>
-
-                <textarea
-                    class="field"
-                    name="description"
-                    id="category-description"
-                    rows="3"
-                    placeholder="توضیحات دسته‌بندی (اختیاری)"></textarea>
-            </div>
-
             <button type="submit"
                     class="btn"
+                    id="categorySubmitBtn"
                     style="margin-top:15px">
                 ثبت دسته‌بندی
             </button>
@@ -239,6 +241,40 @@
     </div>
 </div>
 
+<script>
+    const categoryBaseUrl = '<?= BASE_URL ?>';
 
+    function openCategoryModal() {
+        const form = document.getElementById('categoryForm');
 
+        form.reset();
+
+        form.action = categoryBaseUrl + '/admin/categories/store';
+
+        document.getElementById('categoryModalTitle').textContent =
+            'افزودن دسته‌بندی جدید';
+
+        document.getElementById('categorySubmitBtn').textContent =
+            'ثبت دسته‌بندی';
+
+        document.getElementById('categoryModal').classList.add('show');
+    }
+
+    function editCategory(id, name, parentId) {
+        const form = document.getElementById('categoryForm');
+
+        document.getElementById('category-name').value = name;
+        document.getElementById('parent-id').value = parentId;
+
+        form.action = categoryBaseUrl + '/admin/categories/update/' + id;
+
+        document.getElementById('categoryModalTitle').textContent =
+            'ویرایش دسته‌بندی';
+
+        document.getElementById('categorySubmitBtn').textContent =
+            'ذخیره تغییرات';
+
+        document.getElementById('categoryModal').classList.add('show');
+    }
+</script>
 

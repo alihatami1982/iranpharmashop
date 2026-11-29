@@ -65,4 +65,60 @@ class CategoryController extends Controller {
         }
     }
     
+    // ویرایش دسته‌بندی
+    public function update($id) {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header("Location: " . BASE_URL . "/admin/categories");
+            exit;
+        }
+
+        $id = (int)$id;
+        $name = trim($_POST['name'] ?? '');
+        $parent_id = (int)($_POST['parent_id'] ?? 0);
+
+        if ($id <= 0 || $name === '') {
+            die('اطلاعات دسته‌بندی معتبر نیست.');
+        }
+
+        // جلوگیری از انتخاب خود دسته به عنوان والد
+        if ($parent_id === $id) {
+            die('یک دسته‌بندی نمی‌تواند والد خودش باشد.');
+        }
+
+        // تولید اسلاگ
+        $slug = strtolower(
+            trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-')
+        );
+
+        if ($slug === '') {
+            $slug = $name;
+        }
+
+        $db = Database::getInstance()->getConnection();
+
+        try {
+            $stmt = $db->prepare("
+                UPDATE categories
+                SET name = ?, slug = ?, parent_id = ?
+                WHERE id = ?
+            ");
+
+            $stmt->execute([
+                $name,
+                $slug,
+                $parent_id,
+                $id
+            ]);
+
+            header("Location: " . BASE_URL . "/admin/categories");
+            exit;
+
+        } catch (\PDOException $e) {
+            if ($e->getCode() == '23000') {
+                die('این نام یا اسلاگ قبلاً ثبت شده است.');
+            }
+
+            die('خطا در ویرایش دسته‌بندی: ' . $e->getMessage());
+        }
+    }
 }
