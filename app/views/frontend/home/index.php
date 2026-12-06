@@ -48,36 +48,113 @@
     </div>
 </section>
 
-<!-- پرفروش‌ترین محصولات -->
+<!-- تازه ترین کالاهای فروشگاه -->
 <section class="container section-space">
-    <div class="section-heading"><div><h2>پرفروش‌ترین محصولات</h2><p>انتخاب‌های محبوب مشتریان سبزکالا</p></div><a href="products.php">مشاهده همه <i class="bi bi-arrow-left"></i></a></div>
+
+    <div class="section-heading">
+        <div>
+            <h2>جدیدترین محصولات</h2>
+            <p>محصولات منتخب فروشگاه ایران</p>
+        </div>
+
+        <a href="<?= BASE_URL ?>/products">
+            مشاهده همه <i class="bi bi-arrow-left"></i>
+        </a>
+    </div>
+
     <div class="row row-cols-2 row-cols-md-4 g-3 g-lg-4">
-    <?php if (!empty($products)): ?>
-                <?php foreach ($products as $product): ?>
-                        <div class="col">
-                            <article class="product-card h-100">
-                                <div class="product-image">
-                                <span class="discount-badge">18٪</span>
-                                    <a class="favorite-btn " href="wishlist.php?action=toggle&id=1" aria-label="علاقه‌مندی"><i class="bi bi-heart"></i></a>
-                                    <a href="product.php?id=1">
-                                        <img src="https://ghasedak.beauty/wp-content/uploads/2024/11/3.jpg" alt="<?= $product['name'] ?>" loading="lazy"></a>
-                                </div>
-                                <div class="product-info">
-                                <small>درماتیپیک</small>
-                                <h3><a href="product.php?id=1"><?= $product['name'] ?></a></h3>
-                                <div class="rating"><i class="bi bi-star-fill"></i> ۴.۸</div>
-                                <div class="price-row"><div><strong><?= number_format($product['price']) ?> تومان</strong><del>520,000 تومان</del></div></div>
-                                <a class="btn btn-add" href="cart.php?action=add&id=1"><i class="bi bi-bag-plus"></i> افزودن به سبد خرید</a>
-                                </div>
-                            </article>
+
+        <?php if (!empty($products)): ?>
+
+            <?php foreach ($products as $product): ?>
+
+                <?php
+                    $price = (float) $product['price'];
+                    $oldPrice = (float) $product['old_price'];
+
+                    $hasDiscount = $oldPrice > $price && $oldPrice > 0;
+
+                    $discountPercent = $hasDiscount
+                        ? round((($oldPrice - $price) / $oldPrice) * 100)
+                        : 0;
+
+                    $image = !empty($product['image'])
+                        ? BASE_URL . '/uploads/products/' . rawurlencode($product['image'])
+                        : BASE_URL . '/uploads/products/icon.png';
+                ?>
+
+                <div class="col">
+                    <article class="product-card h-100">
+
+                        <div class="product-image">
+
+                            <?php if ($hasDiscount): ?>
+                                <span class="discount-badge">
+                                    <?= $discountPercent ?>٪
+                                </span>
+                            <?php endif; ?>
+
+                            <img
+                                src="<?= htmlspecialchars($image, ENT_QUOTES, 'UTF-8') ?>"
+                                alt="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>"
+                                loading="lazy"
+                                onerror="this.onerror=null;this.src='<?= BASE_URL ?>/uploads/products/icon.png';"
+                            >
+
                         </div>
-                    <?php endforeach; ?></div>
-            <?php else: ?>
-                <div class="col-12">
-                    <div class="alert alert-info">هنوز محصولی ثبت نشده است.</div>
+
+                        <div class="product-info">
+
+                            <small>
+                                <?= htmlspecialchars(
+                                    $product['category'] ?? 'بدون دسته‌بندی',
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>
+                            </small>
+
+                            <h3>
+                                <?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>
+                            </h3>
+
+                            <div class="price-row">
+                                <div>
+                                    <strong>
+                                        <?= number_format($price) ?> ریال
+                                    </strong>
+
+                                    <?php if ($hasDiscount): ?>
+                                        <del>
+                                            <?= number_format($oldPrice) ?> ریال
+                                        </del>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+
+                            <a class="btn btn-add" href="<?= BASE_URL ?>/products">
+                                <i class="bi bi-eye"></i>
+                                مشاهده محصولات
+                            </a>
+
+                        </div>
+
+                    </article>
                 </div>
-            <?php endif; ?>
-    </div></section>
+
+            <?php endforeach; ?>
+
+        <?php else: ?>
+
+            <div class="col-12">
+                <div class="alert alert-info">
+                    هنوز محصول فعالی برای نمایش ثبت نشده است.
+                </div>
+            </div>
+
+        <?php endif; ?>
+
+    </div>
+</section>
 
 <section class="container section-space"><div class="section-heading"><div><h2>پرفروش‌ترین محصولات</h2><p>انتخاب‌های محبوب مشتریان سبزکالا</p></div><a href="products.php">مشاهده همه <i class="bi bi-arrow-left"></i></a></div><div class="row row-cols-2 row-cols-md-4 g-3 g-lg-4"></div></section>
 <section class="container section-space"><div class="brand-strip"><strong>برندهای محبوب</strong><span>L'ORÉAL</span><span>NIVEA</span><span>Neutrogena</span><span>GARNIER</span><span>The Ordinary</span><span>BIODERMA</span></div></section>

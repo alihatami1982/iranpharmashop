@@ -89,7 +89,17 @@ class ProductController extends Controller {
         // ۴. مدیریت آپلود عکس اصلی (قبل از ورود به try)
         $mainImageName = '';
         if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-            $uploadDir = __DIR__ . '/../../../public/uploads/products/'; 
+            $uploadDir = dirname(__DIR__, 3) . '/public/uploads/products/';
+
+            if (!is_dir($uploadDir)) {
+                if (!mkdir($uploadDir, 0755, true)) {
+                    $this->sendJsonResponse([
+                        'success' => false,
+                        'message' => 'امکان ایجاد پوشه تصاویر وجود ندارد.'
+                    ], 500);
+                    return;
+                }
+            }
             if (!is_dir($uploadDir)) {
                 mkdir($uploadDir, 0755, true);
             }

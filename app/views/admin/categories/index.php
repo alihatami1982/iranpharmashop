@@ -24,60 +24,60 @@
 
     <style>
         .category {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-}
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
 
-.category-info {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
+        .category-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
 
-.category-info small {
-    color: var(--muted);
-    font-size: 12px;
-}
+        .category-info small {
+            color: var(--muted);
+            font-size: 12px;
+        }
 
-.category-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    width: 100%;
-    margin-top: auto;
-}
+        .category-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            width: 100%;
+            margin-top: auto;
+        }
 
-.category-actions form {
-    margin: 0;
-}
+        .category-actions form {
+            margin: 0;
+        }
 
-.category-actions .btn {
-    font-family: inherit;
-    cursor: pointer;
-    font-size: 11px;
-    padding: 7px 9px;
-}
+        .category-actions .btn {
+            font-family: inherit;
+            cursor: pointer;
+            font-size: 11px;
+            padding: 7px 9px;
+        }
 
-.btn-edit {
-    background: #eaf2ff;
-    color: #2863ad;
-}
+        .btn-edit {
+            background: #eaf2ff;
+            color: #2863ad;
+        }
 
-.btn-delete {
-    background: #fff0f0;
-    color: #d33b3b;
-}
+        .btn-delete {
+            background: #fff0f0;
+            color: #d33b3b;
+        }
 
-.btn-status {
-    background: #fff5df;
-    color: #a66a12;
-}
+        .btn-status {
+            background: #fff5df;
+            color: #a66a12;
+        }
 
-.category-actions .btn:hover {
-    filter: brightness(.95);
-}
+        .category-actions .btn:hover {
+            filter: brightness(.95);
+        }
     </style>
     <div class="category-grid">
         <?php if (!empty($categories)): ?>

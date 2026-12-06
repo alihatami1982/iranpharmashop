@@ -1,5 +1,5 @@
 <?php
-/** @var App\Core\Router $router */
+/** root\Router\web.php */
 
 // روت‌های بخش مشتری (Frontend)
 $router->get('/', 'App\Controllers\Frontend\HomeController@index');
