@@ -2,7 +2,7 @@
 
 
 <!-- محتوای اصلی صفحه (که از ویو تزریق می‌شود) -->
-<main class="container my-4">
+<main>
     <?= $content ?? '' ?>
 </main>
 

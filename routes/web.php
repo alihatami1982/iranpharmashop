@@ -4,6 +4,7 @@
 // روت‌های بخش مشتری (Frontend)
 $router->get('/', 'App\Controllers\Frontend\HomeController@index');
 $router->get('/products', 'App\Controllers\Frontend\ProductController@index');
+$router->get('/product/{id}', 'App\Controllers\Frontend\ProductController@show');
 
 // مسیر نمایش صفحه تماس
 $router->get('/contact', 'App\Controllers\Frontend\ContactController@index');

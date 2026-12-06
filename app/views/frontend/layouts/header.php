@@ -1,22 +1,4 @@
 <?php
-// داده‌های نمونه؛ در نسخه نهایی می‌توان آن‌ها را از دیتابیس دریافت کرد.
-$categories = [
-    ['name' => 'آرایشی', 'icon' => '💄'],
-    ['name' => 'مراقبت پوست', 'icon' => '🧴'],
-    ['name' => 'مراقبت مو', 'icon' => '🧖'],
-    ['name' => 'عطر و ادکلن', 'icon' => '🌸'],
-    ['name' => 'بهداشت شخصی', 'icon' => '🫧'],
-    ['name' => 'آقایان', 'icon' => '🧔'],
-    ['name' => 'مادر و کودک', 'icon' => '🧸'],
-    ['name' => 'لوازم برقی', 'icon' => '⚡'],
-];
-
-$products = [
-    ['name' => 'کرم ضد آفتاب SPF 50', 'brand' => 'مراقبت پوست', 'price' => 429000, 'old_price' => 520000, 'discount' => 18, 'rating' => '۴.۸', 'image' => 'https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=700&q=85'],
-    ['name' => 'شامپو تقویت‌کننده مو', 'brand' => 'مراقبت مو', 'price' => 285000, 'old_price' => 360000, 'discount' => 21, 'rating' => '۴.۷', 'image' => 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=700&q=85'],
-    ['name' => 'کرم مرطوب‌کننده صورت', 'brand' => 'آبرسان و مرطوب‌کننده', 'price' => 335000, 'old_price' => 410000, 'discount' => 18, 'rating' => '۴.۹', 'image' => 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=700&q=85'],
-    ['name' => 'رژ لب با ماندگاری بالا', 'brand' => 'آرایش لب', 'price' => 299000, 'old_price' => 390000, 'discount' => 23, 'rating' => '۴.۶', 'image' => 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=700&q=85'],
-];
 
 function toman($price) {
     return number_format($price, 0, '.', ',') . ' تومان';
@@ -34,7 +16,8 @@ function toman($price) {
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="assets/css/style.css" rel="stylesheet">
+    <link href="<?= BASE_URL ?>/assets/css/style.css?v=2" rel="stylesheet">
+    
 </head>
 <body>
     <div class="topbar">
@@ -52,12 +35,12 @@ function toman($price) {
                     <i class="bi bi-list fs-3"></i>
                 </button>
 
-                <a class="brand" href="#">
+                <a class="brand" href="<?= BASE_URL ?>/">
                     <span class="brand-mark"><i class="bi bi-leaf-fill"></i></span>
                     <span><strong>ایران</strong><small>زیبایی، حق شماست</small></span>
                 </a>
 
-                <form class="search-box d-none d-md-flex flex-grow-1" action="#" method="get">
+                <form class="search-box d-none d-md-flex flex-grow-1" action="<?= BASE_URL ?>/products" method="get">
                     <i class="bi bi-search"></i>
                     <input type="search" name="q" class="form-control" placeholder="نام محصول، برند یا دسته‌بندی مورد نظر را جستجو کنید...">
                     <button type="submit" aria-label="جستجو"><i class="bi bi-arrow-left"></i></button>
@@ -70,7 +53,7 @@ function toman($price) {
                 </div>
             </div>
 
-            <form class="search-box mobile-search d-md-none mb-3" action="#" method="get">
+            <form class="search-box mobile-search d-md-none mb-3" action="<?= BASE_URL ?>/products" method="get">
                 <i class="bi bi-search"></i>
                 <input type="search" name="q" class="form-control" placeholder="جستجوی محصولات...">
                 <button type="submit" aria-label="جستجو"><i class="bi bi-arrow-left"></i></button>
@@ -79,7 +62,7 @@ function toman($price) {
             <nav class="main-nav d-none d-lg-flex align-items-center">
                 <a href="#" class="nav-all"><i class="bi bi-list"></i> دسته‌بندی کالاها</a>
                 <?php foreach ($categories as $category): ?>
-                    <a href="#categories"><?= htmlspecialchars($category['name']) ?></a>
+                    <a href="<?= BASE_URL ?>/products?category=<?= (int)$category['id'] ?>"><?= htmlspecialchars($category['name']) ?></a>
                 <?php endforeach; ?>
                 <a href="#offers" class="nav-sale"><i class="bi bi-fire"></i> پیشنهادهای ویژه</a>
             </nav>
@@ -94,10 +77,8 @@ function toman($price) {
         </div>
         <div class="offcanvas-body d-flex flex-column gap-3">
             <?php foreach ($categories as $category): ?>
-                <a href="#categories" class="mobile-nav-link"><?= $category['icon'] ?> <?= htmlspecialchars($category['name']) ?></a>
+                <a href="<?= BASE_URL ?>/products?category=<?= (int)$category['id'] ?>" class="mobile-nav-link">🛍️ <?= htmlspecialchars($category['name']) ?></a>
             <?php endforeach; ?>
             <a href="#offers" class="mobile-nav-link text-danger">🔥 پیشنهادهای ویژه</a>
         </div>
     </div>
-
-    <main>

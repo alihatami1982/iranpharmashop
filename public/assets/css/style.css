@@ -178,3 +178,181 @@ button, input { font-family: inherit; }
   border-color: #f0f2ef;
   margin: 18px 0;
 }
+
+
+
+
+/* =====================================
+   Product Detail Page - Iran Store
+===================================== */
+
+.product-detail {
+  margin-top: 25px;
+  align-items: flex-start;
+}
+
+.product-detail .detail-image {
+  position: relative;
+  background: #fff;
+  border: 1px solid #e9eee8;
+  border-radius: 20px;
+  padding: 20px;
+  overflow: hidden;
+  text-align: center;
+}
+
+.product-detail .detail-image img {
+  width: 100%;
+  height: 420px;
+  object-fit: contain;
+  display: block;
+}
+
+.product-detail .discount-badge {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+  background: #dc3545;
+  color: #fff;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.product-detail h1 {
+  color: var(--green-dark);
+  font-size: 25px;
+  font-weight: 900;
+  line-height: 1.8;
+  margin: 12px 0 18px;
+}
+
+.product-detail .detail-desc {
+  color: #666;
+  font-size: 14px;
+  line-height: 2.2;
+  margin: 20px 0;
+}
+
+.product-detail .detail-price {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #f7faf6;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 20px 0;
+}
+
+.product-detail .detail-price strong {
+  color: var(--green-dark);
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.product-detail .detail-price del {
+  color: #999;
+  font-size: 14px;
+}
+
+.product-detail .stock-note {
+  color: #198754;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 18px 0;
+}
+
+.product-detail .product-assurance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.product-detail .product-assurance span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f7faf6;
+  color: #555;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 11px;
+}
+
+.product-detail .product-assurance i {
+  color: var(--green);
+  font-size: 16px;
+}
+
+.product-detail .btn-green {
+  background: var(--green);
+  color: #fff;
+  border: 1px solid var(--green);
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-weight: 700;
+}
+
+.product-detail .btn-green:hover {
+  background: var(--green-dark);
+}
+
+.product-detail .btn-outline-success {
+  border-radius: 10px;
+  padding: 12px 18px;
+}
+
+.product-detail .btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.product-detail + .content-panel {
+  background: #fff;
+  border: 1px solid #e9eee8;
+  border-radius: 16px;
+  padding: 25px;
+  line-height: 2.2;
+}
+
+.product-detail + .content-panel h2,
+.product-detail + .content-panel h3 {
+  color: var(--green-dark);
+  font-weight: 800;
+  margin-bottom: 15px;
+}
+
+.product-detail + .content-panel h3 {
+  font-size: 17px;
+  margin-top: 25px;
+}
+
+.product-detail + .content-panel p,
+.product-detail + .content-panel li {
+  color: #666;
+  font-size: 13px;
+}
+
+@media (max-width: 767px) {
+  .product-detail .detail-image img {
+      height: 300px;
+  }
+
+  .product-detail h1 {
+      font-size: 20px;
+  }
+
+  .product-detail .detail-price strong {
+      font-size: 19px;
+  }
+
+  .product-detail .product-assurance {
+      gap: 8px;
+  }
+}
+

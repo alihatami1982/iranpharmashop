@@ -91,4 +91,82 @@ class ProductController extends Controller
             'frontend/layouts/main'
         );
     }
+
+    public function show($id)
+    {
+        $db = Database::getInstance()->getConnection();
+
+        // دریافت اطلاعات محصول
+        $stmt = $db->prepare("
+            SELECT
+                p.id,
+                p.name,
+                p.description,
+                p.old_price,
+                p.price,
+                p.stock,
+                p.image,
+                p.category_id,
+                p.sku,
+                c.name AS category
+            FROM products p
+            LEFT JOIN categories c
+                ON c.id = p.category_id
+            WHERE p.id = :id
+            AND p.is_active = 1
+            LIMIT 1
+        ");
+
+        $stmt->execute([
+            'id' => (int) $id
+        ]);
+
+        $product = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+        // دریافت محصولات پیشنهادی
+        $relatedStmt = $db->prepare("
+            SELECT
+                p.id,
+                p.name,
+                p.old_price,
+                p.price,
+                p.stock,
+                p.image,
+                p.category_id,
+                c.name AS category
+            FROM products p
+            LEFT JOIN categories c
+                ON c.id = p.category_id
+            WHERE p.is_active = 1
+            AND p.stock > 0
+            AND p.id != :id
+            ORDER BY p.created_at DESC
+            LIMIT 4
+            ");
+
+        $relatedStmt->execute([
+        'id' => (int) $id
+        ]);
+
+        $relatedProducts = $relatedStmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        // اگر محصول وجود نداشت
+        if (!$product) {
+            http_response_code(404);
+            exit('محصول مورد نظر پیدا نشد.');
+        }
+
+        $data = [
+            'title' => $product['name'] . ' | فروشگاه ایران',
+            'product' => $product,
+            'relatedProducts' => $relatedProducts
+        ];
+
+        $this->render(
+            'frontend/products/show',
+            $data,
+            'frontend/layouts/main'
+        );
+    }
+    
 }

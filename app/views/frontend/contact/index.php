@@ -1,19 +1,20 @@
-<div class="page-heading">
-    <div>
-        <h1>تماس با فروشگاه ایران</h1>
-        <p>برای پرسش، پیشنهاد یا پیگیری سفارش با ما در ارتباط باش.</p>
-    </div>
-</div>
-    <div class="row g-4">
-        <div class="col-lg-5">
-        <div class="content-panel">
-        <h3>راه‌های ارتباطی</h3>
-        <p><i class="bi bi-telephone text-green"></i> ۰۲۱-۱۲۳۴۵۶۷۸</p>
-        <p><i class="bi bi-envelope text-green"></i> info@sabzkala.ir</p>
-        <p><i class="bi bi-clock text-green"></i> شنبه تا پنجشنبه، ۹ تا ۱۷</p>
-        <p><i class="bi bi-geo-alt text-green"></i> تهران، نشانی فروشگاه (نمونه)</p>
+<section  class="container mt-4">
+    <div class="page-heading">
+        <div>
+            <h2>تماس با فروشگاه ایران</h2>
+            <p>برای پرسش، پیشنهاد یا پیگیری سفارش با ما در ارتباط باش.</p>
         </div>
     </div>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="content-panel">
+                <h3>راه‌های ارتباطی</h3>
+                <p><i class="bi bi-telephone text-green"></i> ۰۲۱-۱۲۳۴۵۶۷۸</p>
+                <p><i class="bi bi-envelope text-green"></i> info@sabzkala.ir</p>
+                <p><i class="bi bi-clock text-green"></i> شنبه تا پنجشنبه، ۹ تا ۱۷</p>
+                <p><i class="bi bi-geo-alt text-green"></i> تهران، نشانی فروشگاه (نمونه)</p>
+            </div>
+        </div>
     <div class="col-lg-7">
         <?php if (isset($_SESSION['error'])): ?>
             <div class="alert alert-danger border-0 shadow-sm">
@@ -55,4 +56,4 @@
             </div>
         </form>
     </div>
-</div>                        
+</section>

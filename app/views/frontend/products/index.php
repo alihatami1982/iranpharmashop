@@ -1,5 +1,4 @@
-
-<main class="container page-wrap">
+<section class="container mt-4">
 
     <!-- مسیر صفحه -->
     <div class="breadcrumb-line">
@@ -146,7 +145,7 @@
                                         </div>
                                     </div>
 
-                                    <a class="btn btn-add" href="<?= BASE_URL ?>/products">
+                                    <a class="btn btn-add" href="<?= BASE_URL ?>/product/<?= (int) $product['id'] ?>">
                                         <i class="bi bi-eye"></i>
                                         مشاهده محصول
                                     </a>
@@ -177,4 +176,4 @@
 
     </div>
 
-</main>
+</section>

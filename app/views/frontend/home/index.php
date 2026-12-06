@@ -156,7 +156,7 @@
     </div>
 </section>
 
-<section class="container section-space"><div class="section-heading"><div><h2>پرفروش‌ترین محصولات</h2><p>انتخاب‌های محبوب مشتریان سبزکالا</p></div><a href="products.php">مشاهده همه <i class="bi bi-arrow-left"></i></a></div><div class="row row-cols-2 row-cols-md-4 g-3 g-lg-4"></div></section>
-<section class="container section-space"><div class="brand-strip"><strong>برندهای محبوب</strong><span>L'ORÉAL</span><span>NIVEA</span><span>Neutrogena</span><span>GARNIER</span><span>The Ordinary</span><span>BIODERMA</span></div></section>
+<!-- <section class="container section-space"><div class="section-heading"><div><h2>پرفروش‌ترین محصولات</h2><p>انتخاب‌های محبوب مشتریان سبزکالا</p></div><a href="products.php">مشاهده همه <i class="bi bi-arrow-left"></i></a></div><div class="row row-cols-2 row-cols-md-4 g-3 g-lg-4"></div></section> -->
+<!-- <section class="container section-space"><div class="brand-strip"><strong>برندهای محبوب</strong><span>L'ORÉAL</span><span>NIVEA</span><span>Neutrogena</span><span>GARNIER</span><span>The Ordinary</span><span>BIODERMA</span></div></section> -->
 
 <!-- <section class="container section-space"><div class="section-heading"><div><h2>مجله و مقالات زیبایی</h2><p>نکته‌ها و راهنماهای کاربردی برای مراقبت بهتر</p></div><a href="blog.php">همه مقالات</a></div><div class="row g-3"><?php foreach($articles as $a): ?><div class="col-md-4"><a class="article-card" href="article.php?id=<?= $a['id'] ?>"><img src="<?= e($a['image']) ?>" alt=""><div><small><?= e($a['category']) ?></small><h3><?= e($a['title']) ?></h3><span>مطالعه مقاله <i class="bi bi-arrow-left"></i></span></div></a></div><?php endforeach; ?></div></section> -->
