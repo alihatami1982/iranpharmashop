@@ -15,16 +15,62 @@ function toman($price) {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"> -->
     <link href="<?= BASE_URL ?>/assets/css/style.css?v=2" rel="stylesheet">
     
 </head>
 <body>
     <div class="topbar">
         <div class="container d-flex justify-content-center justify-content-lg-between align-items-center flex-wrap gap-2">
-            <span><i class="bi bi-truck"></i> ارسال رایگان سفارش‌های بالای یک میلیون تومان</span>
-            <span class="d-none d-lg-inline"><i class="bi bi-shield-check"></i> ضمانت اصالت کالا</span>
-            <span class="d-none d-lg-inline"><i class="bi bi-arrow-repeat"></i> ۷ روز ضمانت بازگشت کالا</span>
+            <span>
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    width="18" height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <path d="M10 17h4V5H2v12h3"/>
+                    <path d="M14 9h4l4 4v4h-3"/>
+                    <circle cx="7.5" cy="17.5" r="2.5"/>
+                    <circle cx="16.5" cy="17.5" r="2.5"/>
+                </svg>
+                 ارسال رایگان سفارش‌های بالای یک میلیون تومان
+            </span>
+            <span class="d-none d-lg-inline">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    width="18" height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
+                 ضمانت اصالت کالا
+            </span>
+            <span class="d-none d-lg-inline">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    width="18" height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <path d="M20 7v5h-5"/>
+                    <path d="M4 17v-5h5"/>
+                    <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12"/>
+                    <path d="M4 12l2.8 5a7 7 0 0 0 11.6-2"/>
+                </svg>
+                 ۷ روز ضمانت بازگشت کالا
+            </span>
         </div>
     </div>
 
