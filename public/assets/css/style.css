@@ -356,3 +356,13 @@ button, input { font-family: inherit; }
   }
 }
 
+
+/* استایل صفحات داخلی فروشگاه */
+.page-wrap{padding-top:26px;padding-bottom:55px;min-height:55vh}
+.lead{font-size:16px;color:#758075}
+
+.editorial{max-width:900px;margin:15px auto;padding:35px}.editorial h1{font-size:28px;font-weight:900;color:var(--green-dark);margin-bottom:20px}.editorial h3{margin-top:25px}.editorial p,.editorial li{font-size:14px;line-height:2.5;color:#657064}
+@media(max-width:767.98px){.page-wrap{padding-top:18px}.page-heading h1{font-size:20px}.page-heading{align-items:flex-start}.filter-box{position:static}.detail-image{height:290px}.product-detail h1{font-size:22px}.detail-price strong{font-size:18px}.article-cover{height:230px}.article-detail h1{font-size:22px}.editorial{padding:22px}.offers-hero{padding:22px;min-height:170px}.offers-hero h1{font-size:22px}.offers-hero img{height:120px}.cart-table{min-width:650px}.auth-card{padding:25px 20px;margin:5px auto}}
+
+
+
