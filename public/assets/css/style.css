@@ -168,7 +168,30 @@ button, input { font-family: inherit; }
   display: block;
 }
 
+.social-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 
+.social-links a svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.back-to-top svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  margin: 8px 5px 0px 0px;
+}
+
+button[type="submit"] svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
 /* فقط نوار فیلتر صفحه محصولات */
 .filter-box {
   background: #fff;
