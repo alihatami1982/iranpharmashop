@@ -29,7 +29,48 @@
         </button>
     </div>
 </section>
-<section class="container benefits py-4"><div class="row g-3"><?php foreach([['shield-check','ضمانت اصالت کالا','خرید با اطمینان'],['truck','ارسال سریع','تحویل در سراسر کشور'],['headset','پشتیبانی مشتریان','همراه شما در خرید'],['stars','انتخاب هوشمندانه','محصولات منتخب']] as $b): ?><div class="col-6 col-lg-3"><div class="benefit"><i class="bi bi-<?= $b[0] ?>"></i><div><strong><?= $b[1] ?></strong><small><?= $b[2] ?></small></div></div></div><?php endforeach; ?></div></section>
+
+<?php
+$benefits = [
+    [
+        'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>',
+        'title' => 'ضمانت اصالت کالا',
+        'description' => 'خرید با اطمینان'
+    ],
+    [
+        'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h12v12H3z"/><path d="M15 10h4l3 3v5h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="18.5" cy="18" r="2"/></svg>',
+        'title' => 'ارسال سریع',
+        'description' => 'تحویل در سراسر کشور'
+    ],
+    [
+        'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 13v-2a9 9 0 0 1 18 0v2"/><path d="M3 13h4v7H5a2 2 0 0 1-2-2z"/><path d="M17 13h4v5a2 2 0 0 1-2 2h-2z"/><path d="M17 20h-3"/></svg>',
+        'title' => 'پشتیبانی مشتریان',
+        'description' => 'همراه شما در خرید'
+    ],
+    [
+        'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/><path d="m19 14 1 2.5 2.5 1-2.5 1L19 21l-1-2.5-2.5-1 2.5-1z"/></svg>',
+        'title' => 'انتخاب هوشمندانه',
+        'description' => 'محصولات منتخب'
+    ]
+];
+?>
+<section class="container benefits py-4">
+    <div class="row g-3">
+        <?php foreach ($benefits as $b): ?>
+            <div class="col-6 col-lg-3">
+                <div class="benefit">
+                    <span class="benefit-icon">
+                        <?= $b['icon'] ?>
+                    </span>
+                    <div>
+                        <strong><?= $b['title'] ?></strong>
+                        <small><?= $b['description'] ?></small>
+                    </div>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</section>
 <!-- دسته‌بندی محصولات -->
 <section class="container section-space"><div class="section-heading"><div><h2>دسته‌بندی محصولات</h2><p>محصول مورد نظرت را راحت‌تر پیدا کن</p></div><a href="products.php">مشاهده همه <i class="bi bi-arrow-left"></i></a></div><div class="row row-cols-4 row-cols-md-4 row-cols-lg-8 g-3">
     <?php foreach($categories as $cat): ?>
