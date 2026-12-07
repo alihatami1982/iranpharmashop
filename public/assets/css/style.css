@@ -115,6 +115,12 @@ button, input { font-family: inherit; }
 .footer-bottom { border-top: 1px solid rgba(255,255,255,.2); padding: 18px 0; text-align: center; font-size: 11px; color: rgba(255,255,255,.7); }
 .back-to-top { position: fixed; bottom: 20px; left: 20px; width: 42px; height: 42px; border: 0; border-radius: 12px; background: var(--green); color: #fff; display: none; z-index: 999; }
 .text-green { color: var(--green); }
+.brand-logo {
+  width: 55px;
+  height: 55px;
+  object-fit: contain;
+  display: block;
+}
 @media (max-width: 767.98px) {
   .header-main { min-height: 70px; }
   .brand strong { font-size: 22px; }

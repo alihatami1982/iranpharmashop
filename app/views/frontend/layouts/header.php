@@ -14,7 +14,7 @@ function toman($price) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="<?= BASE_URL ?>/assets/css/bootstrap.rtl.min.css" rel="stylesheet">
     <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"> -->
     <link href="<?= BASE_URL ?>/assets/css/style.css?v=2" rel="stylesheet">
     
@@ -77,40 +77,190 @@ function toman($price) {
     <header class="site-header sticky-top">
         <div class="container">
             <div class="header-main d-flex align-items-center gap-3">
-                <button class="btn mobile-menu-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-label="بازکردن منو">
-                    <i class="bi bi-list fs-3"></i>
+                <button class="btn mobile-menu-btn d-lg-none"
+                        type="button"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#mobileMenu"
+                        aria-label="بازکردن منو">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        width="26"
+                        height="26"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+
                 </button>
 
                 <a class="brand" href="<?= BASE_URL ?>/">
-                    <span class="brand-mark"><i class="bi bi-leaf-fill"></i></span>
+                    <span class="brand-mark">
+                        <img
+                            src="<?= BASE_URL ?>/assets/img/logo.png"
+                            alt="لوگوی فروشگاه ایران"
+                            class="brand-logo"
+                        >
+                    </span>
                     <span><strong>ایران</strong><small>زیبایی، حق شماست</small></span>
                 </a>
 
                 <form class="search-box d-none d-md-flex flex-grow-1" action="<?= BASE_URL ?>/products" method="get">
-                    <i class="bi bi-search"></i>
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"/>
+                        <path d="m20 20-4-4"/>
+                    </svg>
                     <input type="search" name="q" class="form-control" placeholder="نام محصول، برند یا دسته‌بندی مورد نظر را جستجو کنید...">
-                    <button type="submit" aria-label="جستجو"><i class="bi bi-arrow-left"></i></button>
+                    <button type="submit" aria-label="جستجو">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="M19 12H5"/>
+                            <path d="m12 19-7-7 7-7"/>
+                        </svg>
+                    </button>
                 </form>
 
                 <div class="header-actions ms-auto ms-lg-0 d-flex align-items-center gap-3">
-                    <a href="#" class="header-action"><i class="bi bi-person"></i><span class="d-none d-xl-inline">ورود | ثبت‌نام</span></a>
-                    <a href="#" class="header-action"><i class="bi bi-heart"></i><span class="d-none d-xl-inline">علاقه‌مندی</span></a>
-                    <a href="#" class="header-action cart-link"><i class="bi bi-bag"></i><span class="d-none d-xl-inline">سبد خرید</span><b id="cartCount">0</b></a>
+                    <a href="#" class="header-action">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M5 21v-2a7 7 0 0 1 14 0v2"/>
+                        </svg>
+                        <span class="d-none d-xl-inline">ورود | ثبت‌نام</span>
+                    </a>
+                    <a href="#" class="header-action">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>
+                        </svg>
+                        <span class="d-none d-xl-inline">علاقه‌مندی</span>
+                    </a>
+                    <a href="#" class="header-action cart-link">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="M5 8h14l1 13H4L5 8z"/>
+                            <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+                        </svg>
+                        <span class="d-none d-xl-inline">سبد خرید</span><b id="cartCount">0</b>
+                    </a>
                 </div>
             </div>
 
             <form class="search-box mobile-search d-md-none mb-3" action="<?= BASE_URL ?>/products" method="get">
-                <i class="bi bi-search"></i>
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"/>
+                    <path d="m20 20-4-4"/>
+                </svg>
                 <input type="search" name="q" class="form-control" placeholder="جستجوی محصولات...">
-                <button type="submit" aria-label="جستجو"><i class="bi bi-arrow-left"></i></button>
+                <button type="submit" aria-label="جستجو">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true">
+                        <path d="M19 12H5"/>
+                        <path d="m12 19-7-7 7-7"/>
+                    </svg>
+                </button>
             </form>
 
             <nav class="main-nav d-none d-lg-flex align-items-center">
-                <a href="#" class="nav-all"><i class="bi bi-list"></i> دسته‌بندی کالاها</a>
+                <a href="#" class="nav-all">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                    دسته‌بندی کالاها
+                </a>
                 <?php foreach ($categories as $category): ?>
                     <a href="<?= BASE_URL ?>/products?category=<?= (int)$category['id'] ?>"><?= htmlspecialchars($category['name']) ?></a>
                 <?php endforeach; ?>
-                <a href="#offers" class="nav-sale"><i class="bi bi-fire"></i> پیشنهادهای ویژه</a>
+                    <a href="#offers" class="nav-sale">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="M12 22c4.4 0 7-3 7-7 0-3-2-5-4-7-.2 2-1.2 3-2 3-1-3-2-5-5-7 0 4-3 7-3 11 0 4 2.8 7 7 7z"/>
+                            <path d="M12 22c-2 0-3-1.5-3-3.5 0-1.5 1-3 2-4 .5 1.5 1.5 2 2 2.5 1 1 1 3.5-1 5z"/>
+                        </svg>
+                        پیشنهادهای ویژه
+                    </a>
             </nav>
         </div>
     </header>
