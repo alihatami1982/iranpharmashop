@@ -8,7 +8,8 @@ $router->get('/product/{id}', 'App\Controllers\Frontend\ProductController@show')
 
 // صفحه درباره ما
 $router->get('/about', 'App\Controllers\Frontend\AboutController@index');
-
+// صفحه رویه ارسال سفارش
+$router->get('/shipping', 'App\Controllers\Frontend\ShippingController@index');
 // مسیر نمایش صفحه تماس
 $router->get('/contact', 'App\Controllers\Frontend\ContactController@index');
 // مسیر پردازش فرم (حتماً POST باشد)

@@ -410,3 +410,252 @@ button[type="submit"] svg {
 
 
 
+/* ==========================
+   Shipping Policy Page
+========================== */
+
+.shipping-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  color: var(--text);
+}
+
+.shipping-hero {
+  background: linear-gradient(135deg, #173B1D, #286333);
+  color: #fff;
+  padding: 55px 45px;
+  border-radius: 22px;
+  margin-bottom: 45px;
+  text-align: center;
+}
+
+.shipping-hero .eyebrow {
+  display: inline-block;
+  color: #C8E5C5;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 15px;
+}
+
+.shipping-hero h1 {
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 15px;
+}
+
+.shipping-hero p {
+  max-width: 650px;
+  margin: 0 auto;
+  line-height: 2;
+  color: #E5F0E4;
+}
+
+.shipping-intro {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.shipping-intro h2,
+.shipping-section h2 {
+  font-size: 21px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.shipping-intro p {
+  color: var(--muted);
+  line-height: 1.9;
+}
+
+.shipping-methods {
+  margin-bottom: 45px;
+}
+
+.shipping-card {
+  height: 100%;
+  padding: 30px;
+  background: #fff;
+  border: 1px solid #E8EDE6;
+  border-radius: 18px;
+  transition: .25s ease;
+}
+
+.shipping-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(32, 77, 38, .08);
+}
+
+.shipping-icon {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--green-soft);
+  color: var(--green);
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+
+.shipping-icon svg {
+  width: 29px;
+  height: 29px;
+}
+
+.shipping-label {
+  display: inline-block;
+  background: #EDF5EA;
+  color: var(--green);
+  font-size: 11px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+
+.shipping-card h3 {
+  font-size: 19px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.shipping-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 2.1;
+  margin-bottom: 0;
+}
+
+.shipping-content {
+  background: #fff;
+  border: 1px solid #E8EDE6;
+  border-radius: 18px;
+  padding: 35px;
+  margin-bottom: 35px;
+}
+
+.shipping-section + .shipping-section {
+  border-top: 1px solid #EEF0EC;
+  padding-top: 30px;
+  margin-top: 35px;
+}
+
+.shipping-steps {
+  display: grid;
+  gap: 25px;
+  margin-top: 25px;
+}
+
+.shipping-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.shipping-step > span {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--green-soft);
+  color: var(--green);
+  border-radius: 50%;
+  font-weight: 800;
+}
+
+.shipping-step h3 {
+  font-size: 15px;
+  font-weight: 800;
+  margin-bottom: 7px;
+}
+
+.shipping-step p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 2;
+  margin: 0;
+}
+
+.shipping-notes {
+  padding-right: 20px;
+  margin: 20px 0 0;
+}
+
+.shipping-notes li {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 2.2;
+  padding-right: 5px;
+  margin-bottom: 8px;
+}
+
+.shipping-notes li::marker {
+  color: var(--green);
+}
+
+.shipping-support {
+  text-align: center;
+  padding: 35px 25px;
+  background: var(--green-soft);
+  border-radius: 18px;
+}
+
+.shipping-support h2 {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.shipping-support p {
+  color: var(--muted);
+  line-height: 2;
+  margin-bottom: 20px;
+}
+
+.shipping-support a {
+  display: inline-block;
+  background: var(--green);
+  color: #fff;
+  text-decoration: none;
+  padding: 11px 28px;
+  border-radius: 10px;
+  transition: .2s;
+}
+
+.shipping-support a:hover {
+  background: var(--green-dark);
+  color: #fff;
+}
+
+@media (max-width: 767.98px) {
+  .shipping-hero {
+      padding: 38px 22px;
+      border-radius: 16px;
+  }
+
+  .shipping-hero h1 {
+      font-size: 23px;
+  }
+
+  .shipping-intro h2,
+  .shipping-section h2 {
+      font-size: 18px;
+  }
+
+  .shipping-card {
+      padding: 22px;
+  }
+
+  .shipping-content {
+      padding: 23px 18px;
+  }
+
+  .shipping-step {
+      gap: 12px;
+  }
+
+  .shipping-support {
+      padding: 28px 18px;
+  }
+}

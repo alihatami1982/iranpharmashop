@@ -45,7 +45,13 @@
                 <a href="<?= BASE_URL ?>/about">درباره ما</a>
                 <a href="<?= BASE_URL ?>/contact">تماس با ما</a>
             </div>
-            <div class="col-6 col-lg-2"><h4>خدمات مشتریان</h4><a href="#">راهنمای خرید</a><a href="#">رویه ارسال سفارش</a><a href="#">شرایط بازگشت کالا</a><a href="#">سوالات متداول</a></div>
+            <div class="col-6 col-lg-2">
+                <h4>خدمات مشتریان</h4>
+                <a href="#">راهنمای خرید</a>
+                <a href="<?= BASE_URL ?>/shipping">رویه ارسال سفارش</a>
+                <a href="#">شرایط بازگشت کالا</a>
+                <a href="#">سوالات متداول</a>
+            </div>
             <div class="col-lg-4"><h4>عضویت در خبرنامه</h4><p class="footer-about">از جدیدترین تخفیف‌ها و محصولات باخبر شو.</p>
             <form class="newsletter"><input type="email" placeholder="آدرس ایمیل شما">
                 <button type="submit" aria-label="عضویت">
