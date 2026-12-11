@@ -26,6 +26,10 @@ $router->get('/checkout', 'App\Controllers\Frontend\CheckoutController@index');
 $router->post('/checkout/process', 'App\Controllers\Frontend\CheckoutController@process');
 $router->get('/checkout/success', 'App\Controllers\Frontend\CheckoutController@success');
 
+
+
+
+
 // روت‌های بخش مدیریت
 $router->get('/admin/dashboard', 'App\Controllers\Admin\DashboardController@index');
 
@@ -49,16 +53,20 @@ $router->get('/admin/products', 'App\Controllers\Admin\ProductController@index')
 $router->get('/admin/products/index', 'App\Controllers\Admin\ProductController@index');
 $router->post('/admin/products/store', 'App\Controllers\Admin\ProductController@store');
 
-// ۱. برای نمایش فرم ویرایش (باید ID محصول را بگیرد)
-// مثال: /admin/products/edit/8
+// برای نمایش فرم ویرایش (باید آی دی محصول را بگیرد)
 $router->get('/admin/products/edit/{id}', 'App\Controllers\Admin\ProductController@edit');
 
-// ۲. برای عملیات ذخیره تغییرات (ارسال داده‌ها از فرم ویرایش)
-// مثال: /admin/products/update/8
+// برای عملیات ذخیره تغییرات (ارسال داده‌ها از فرم ویرایش)
 $router->post('/admin/products/update/{id}', 'App\Controllers\Admin\ProductController@update');
 
-// ۳. (اختیاری اما لازم) برای حذف محصول
+// (اختیاری اما لازم) برای حذف محصول
 $router->post('/admin/products/delete/{id}', 'App\Controllers\Admin\ProductController@delete');
 
 // روت برای غیرفعال‌سازی محصول و فعال‌سازی مجدد تا محصول دوباره در فروشگاه نمایش داده شود.
 $router->post('/admin/products/change-status/{id}', 'App\Controllers\Admin\ProductController@changeStatus');
+
+
+// روت‌های مدیریت سفارش‌ها
+$router->get('/admin/orders', 'App\Controllers\Admin\OrderController@index');
+$router->get('/admin/orders/show/{id}', 'App\Controllers\Admin\OrderController@show');
+$router->post('/admin/orders/update-status/{id}', 'App\Controllers\Admin\OrderController@updateStatus');
