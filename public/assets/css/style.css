@@ -828,3 +828,20 @@ button[type="submit"] svg {
       height: 55px;
   }
 }
+.qty-input {
+  width: 85px;
+  min-width: 75px;
+  text-align: center;
+  border-radius: 9px;
+  border-color: #dfe6dc;
+  font-weight: 700;
+}
+
+.qty-input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(32, 77, 38, .1);
+}
+
+.cart-table td:last-child {
+  text-align: center;
+}

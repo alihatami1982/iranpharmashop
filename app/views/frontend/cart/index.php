@@ -28,6 +28,17 @@ $total = (float) ($total ?? 0);
         </div>
 
     <?php endif; ?>
+    <?php if (isset($_GET['updated'])): ?>
+        <div class="alert alert-success">
+            سبد خرید با موفقیت به‌روزرسانی شد.
+        </div>
+    <?php endif; ?>
+
+    <?php if (isset($_GET['removed'])): ?>
+        <div class="alert alert-success">
+            محصول از سبد خرید حذف شد.
+        </div>
+    <?php endif; ?>
 
     <?php if (!empty($products)): ?>
 
@@ -36,74 +47,122 @@ $total = (float) ($total ?? 0);
             <!-- فهرست محصولات -->
             <div class="col-lg-8">
 
-                <div class="table-responsive">
+                
+                <form action="<?= BASE_URL ?>/cart/update" method="POST">
 
-                    <table class="table cart-table align-middle">
+                    <?= \App\Core\CSRF::field() ?>
 
-                        <thead>
-                            <tr>
-                                <th>محصول</th>
-                                <th>قیمت</th>
-                                <th>تعداد</th>
-                                <th>جمع</th>
-                            </tr>
-                        </thead>
+                    <div class="table-responsive">
 
-                        <tbody>
+                        <table class="table cart-table align-middle">
 
-                            <?php foreach ($products as $item): ?>
-
-                                <?php
-                                    $image = !empty($item['image'])
-                                        ? BASE_URL . '/uploads/products/' . rawurlencode($item['image'])
-                                        : BASE_URL . '/uploads/products/icon.png';
-                                ?>
-
+                            <thead>
                                 <tr>
-
-                                    <td>
-                                        <div class="cart-product">
-
-                                            <img
-                                                src="<?= htmlspecialchars($image, ENT_QUOTES, 'UTF-8') ?>"
-                                                alt="<?= htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') ?>"
-                                                onerror="this.onerror=null;this.src='<?= BASE_URL ?>/uploads/products/icon.png';"
-                                            >
-
-                                            <a href="<?= BASE_URL ?>/product/<?= (int) $item['id'] ?>">
-                                                <?= htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') ?>
-                                            </a>
-
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <?= number_format((float) $item['price']) ?>
-                                        ریال
-                                    </td>
-
-                                    <td>
-                                        <span class="cart-quantity">
-                                            <?= (int) $item['quantity'] ?>
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        <strong>
-                                            <?= number_format((float) $item['subtotal']) ?>
-                                            ریال
-                                        </strong>
-                                    </td>
-
+                                    <th>محصول</th>
+                                    <th>قیمت</th>
+                                    <th>تعداد</th>
+                                    <th>جمع</th>
+                                    <th></th>
                                 </tr>
+                            </thead>
 
-                            <?php endforeach; ?>
+                            <tbody>
 
-                        </tbody>
+                                <?php foreach ($products as $item): ?>
 
-                    </table>
+                                    <?php
+                                        $image = !empty($item['image'])
+                                            ? BASE_URL . '/uploads/products/' . rawurlencode($item['image'])
+                                            : BASE_URL . '/uploads/products/icon.png';
+                                    ?>
 
-                </div>
+                                    <tr>
+
+                                        <td>
+                                            <div class="cart-product">
+
+                                                <img
+                                                    src="<?= htmlspecialchars($image, ENT_QUOTES, 'UTF-8') ?>"
+                                                    alt="<?= htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                    onerror="this.onerror=null;this.src='<?= BASE_URL ?>/uploads/products/icon.png';"
+                                                >
+
+                                                <a href="<?= BASE_URL ?>/product/<?= (int) $item['id'] ?>">
+                                                    <?= htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') ?>
+                                                </a>
+
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <?= number_format((float) $item['price']) ?> ریال
+                                        </td>
+
+                                        <td>
+                                            <input
+                                                type="number"
+                                                class="form-control qty-input"
+                                                name="qty[<?= (int) $item['id'] ?>]"
+                                                value="<?= (int) $item['quantity'] ?>"
+                                                min="1"
+                                                max="<?= min(99, (int) $item['stock']) ?>"
+                                                required
+                                            >
+                                        </td>
+
+                                        <td>
+                                            <strong>
+                                                <?= number_format((float) $item['subtotal']) ?> ریال
+                                            </strong>
+                                        </td>
+
+                                        <td>
+                                            <button
+                                                type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                formaction="<?= BASE_URL ?>/cart/remove"
+                                                name="product_id"
+                                                value="<?= (int) $item['id'] ?>"
+                                                formnovalidate
+                                                title="حذف محصول"
+                                                onclick="return confirm('آیا از حذف این محصول مطمئن هستید؟');"
+                                            >
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    width="18"
+                                                    height="18"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="1.8"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                >
+                                                    <path d="M3 6h18"/>
+                                                    <path d="M8 6V4h8v2"/>
+                                                    <path d="m19 6-1 14H6L5 6"/>
+                                                    <path d="M10 11v5"/>
+                                                    <path d="M14 11v5"/>
+                                                </svg>
+                                            </button>
+                                        </td>
+
+                                    </tr>
+
+                                <?php endforeach; ?>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-outline-success mt-3">
+                        به‌روزرسانی سبد خرید
+                    </button>
+
+                </form>
+
 
                 <a
                     href="<?= BASE_URL ?>/products"

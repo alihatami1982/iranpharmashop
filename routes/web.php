@@ -18,6 +18,8 @@ $router->post('/contact/send', 'App\Controllers\Frontend\ContactController@send'
 // Cart
 $router->get('/cart', 'App\Controllers\Frontend\CartController@index');
 $router->post('/cart/add', 'App\Controllers\Frontend\CartController@add');
+$router->post('/cart/update', 'App\Controllers\Frontend\CartController@update');
+$router->post('/cart/remove', 'App\Controllers\Frontend\CartController@remove');
 
 
 // روت‌های بخش مدیریت

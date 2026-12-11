@@ -127,4 +127,94 @@ class CartController extends Controller
         header('Location: ' . BASE_URL . '/cart?added=1');
         exit;
     }
+
+
+    /**
+     * به‌روزرسانی تعداد محصولات سبد خرید
+     */
+    public function update(): void
+    {
+        Session::start();
+
+        if (!CSRF::validate($_POST['_csrf_token'] ?? null)) {
+            http_response_code(419);
+            exit('درخواست نامعتبر است. صفحه را تازه‌سازی کنید.');
+        }
+
+        $cart = Session::get('cart', []);
+        $quantities = $_POST['qty'] ?? [];
+
+        if (!is_array($quantities)) {
+            header('Location: ' . BASE_URL . '/cart');
+            exit;
+        }
+
+        $db = Database::getInstance()->getConnection();
+
+        foreach ($quantities as $id => $quantity) {
+
+            $id = (int) $id;
+
+            if (!isset($cart[$id])) {
+                continue;
+            }
+
+            $stmt = $db->prepare("
+                SELECT stock
+                FROM products
+                WHERE id = :id
+                AND is_active = 1
+                LIMIT 1
+            ");
+
+            $stmt->execute(['id' => $id]);
+
+            $product = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+            if (!$product || (int) $product['stock'] <= 0) {
+                unset($cart[$id]);
+                continue;
+            }
+
+            $quantity = max(1, (int) $quantity);
+
+            $cart[$id] = min(
+                $quantity,
+                (int) $product['stock'],
+                99
+            );
+        }
+
+        Session::set('cart', $cart);
+
+        header('Location: ' . BASE_URL . '/cart?updated=1');
+        exit;
+    }
+
+    /**
+     * حذف محصول از سبد خرید
+     */
+    public function remove(): void
+    {
+        Session::start();
+
+        if (!CSRF::validate($_POST['_csrf_token'] ?? null)) {
+            http_response_code(419);
+            exit('درخواست نامعتبر است. صفحه را تازه‌سازی کنید.');
+        }
+
+        $id = (int) ($_POST['product_id'] ?? 0);
+
+        $cart = Session::get('cart', []);
+
+        if ($id > 0 && isset($cart[$id])) {
+            unset($cart[$id]);
+        }
+
+        Session::set('cart', $cart);
+
+        header('Location: ' . BASE_URL . '/cart?removed=1');
+        exit;
+    }
+
 }
