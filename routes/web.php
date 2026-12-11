@@ -21,6 +21,9 @@ $router->post('/cart/add', 'App\Controllers\Frontend\CartController@add');
 $router->post('/cart/update', 'App\Controllers\Frontend\CartController@update');
 $router->post('/cart/remove', 'App\Controllers\Frontend\CartController@remove');
 
+// Checkout
+$router->get('/checkout', 'App\Controllers\Frontend\CheckoutController@index');
+$router->post('/checkout/process', 'App\Controllers\Frontend\CheckoutController@process');
 
 // روت‌های بخش مدیریت
 $router->get('/admin/dashboard', 'App\Controllers\Admin\DashboardController@index');
