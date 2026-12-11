@@ -1,5 +1,15 @@
 <?php
 
+\App\Core\Session::start();
+
+$headerCart = \App\Core\Session::get('cart', []);
+
+$cartCount = 0;
+
+foreach ($headerCart as $quantity) {
+    $cartCount += (int) $quantity;
+}
+
 function toman($price) {
     return number_format($price, 0, '.', ',') . ' تومان';
 }
@@ -170,7 +180,7 @@ function toman($price) {
                         </svg>
                         <span class="d-none d-xl-inline">علاقه‌مندی</span>
                     </a>
-                    <a href="#" class="header-action cart-link">
+                    <a href="<?= BASE_URL ?>/cart" class="header-action cart-link">
                         <svg xmlns="http://www.w3.org/2000/svg"
                             width="20"
                             height="20"
@@ -184,7 +194,8 @@ function toman($price) {
                             <path d="M5 8h14l1 13H4L5 8z"/>
                             <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
                         </svg>
-                        <span class="d-none d-xl-inline">سبد خرید</span><b id="cartCount">0</b>
+                        <span class="d-none d-xl-inline">سبد خرید</span>
+                        <b id="cartCount"><?= $cartCount ?></b>
                     </a>
                 </div>
             </div>
