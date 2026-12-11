@@ -15,7 +15,9 @@ $router->get('/contact', 'App\Controllers\Frontend\ContactController@index');
 // مسیر پردازش فرم (حتماً POST باشد)
 $router->post('/contact/send', 'App\Controllers\Frontend\ContactController@send');
 
-
+// Cart
+$router->get('/cart', 'App\Controllers\Frontend\CartController@index');
+$router->post('/cart/add', 'App\Controllers\Frontend\CartController@add');
 
 
 // روت‌های بخش مدیریت

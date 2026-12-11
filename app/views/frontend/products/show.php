@@ -114,23 +114,54 @@ $stock = (int) $product['stock'];
 
                 </p>
 
+                
                 <div class="d-flex flex-wrap gap-2">
 
-                    <button
-                        type="button"
-                        class="btn btn-green"
-                        <?= $stock <= 0 ? 'disabled' : '' ?>
-                    >
-                        <i class="bi bi-bag-plus"></i>
-                        افزودن به سبد خرید
-                    </button>
+                    <form action="<?= BASE_URL ?>/cart/add" method="POST">
+
+                        <?= \App\Core\CSRF::field() ?>
+
+                        <input
+                            type="hidden"
+                            name="product_id"
+                            value="<?= (int) $product['id'] ?>"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="quantity"
+                            value="1"
+                        >
+
+                        <button type="submit" class="btn btn-green" <?= $stock <= 0 ? 'disabled' : '' ?>>
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="19"
+                                height="19"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M6 7h12l1 14H5L6 7Z"/>
+                                <path d="M9 9V6a3 3 0 0 1 6 0v3"/>
+                                <path d="M12 12v5"/>
+                                <path d="M9.5 14.5h5"/>
+                            </svg>
+
+                            افزودن به سبد خرید
+                        </button>
+
+                    </form>
 
                     <button type="button" class="btn btn-outline-success" disabled>
-                        <i class="bi bi-heart"></i>
                         افزودن به علاقه‌مندی
                     </button>
 
                 </div>
+
 
                 <div class="product-assurance mt-4">
 
