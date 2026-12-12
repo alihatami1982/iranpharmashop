@@ -6,9 +6,7 @@ namespace App\Core;
 
 class Session
 {
-    /**
-     * شروع نشست
-     */
+    /*** شروع نشست */
     public static function start(): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
@@ -25,12 +23,20 @@ class Session
     }
 
     /**
+     * تغییر شناسه نشست برای جلوگیری از Session Fixation
+     */
+    public static function regenerate(): void
+    {
+        self::start();
+        session_regenerate_id(true);
+    }
+
+    /**
      * ذخیره مقدار در نشست
      */
     public static function set(string $key, mixed $value): void
     {
         self::start();
-
         $_SESSION[$key] = $value;
     }
 
@@ -40,7 +46,6 @@ class Session
     public static function get(string $key, mixed $default = null): mixed
     {
         self::start();
-
         return $_SESSION[$key] ?? $default;
     }
 
@@ -50,7 +55,6 @@ class Session
     public static function remove(string $key): void
     {
         self::start();
-
         unset($_SESSION[$key]);
     }
 
@@ -60,7 +64,35 @@ class Session
     public static function has(string $key): bool
     {
         self::start();
-
         return isset($_SESSION[$key]);
+    }
+
+    /**
+     * پایان کامل نشست
+     */
+    public static function destroy(): void
+    {
+        self::start();
+
+        $_SESSION = [];
+
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+
+            setcookie(
+                session_name(),
+                '',
+                [
+                    'expires' => time() - 42000,
+                    'path' => $params['path'],
+                    'domain' => $params['domain'],
+                    'secure' => $params['secure'],
+                    'httponly' => $params['httponly'],
+                    'samesite' => $params['samesite'] ?? 'Lax'
+                ]
+            );
+        }
+
+        session_destroy();
     }
 }

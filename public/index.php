@@ -10,6 +10,7 @@ require_once ROOT_PATH . '/vendor/autoload.php';
 require_once ROOT_PATH . '/config/config.php';
 
 use App\Core\Router;
+use App\Core\Session;
 
 // شروع عملیات مسیریابی
 $router = new Router();
