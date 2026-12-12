@@ -6,6 +6,7 @@ namespace App\Controllers\Admin;
 
 use App\Core\Controller;
 use App\Core\Database;
+use App\Core\CSRF;
 use PDO;
 
 class OrderController extends Controller
@@ -115,6 +116,11 @@ class OrderController extends Controller
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             http_response_code(405);
             exit('روش درخواست نامعتبر است.');
+        }
+
+        if (!CSRF::validate($_POST['_csrf_token'] ?? null)) {
+            http_response_code(403);
+            exit('درخواست نامعتبر است. لطفاً صفحه را دوباره بارگذاری کنید.');
         }
 
         $allowedStatuses = [

@@ -255,10 +255,8 @@ $deliveryLabels = [
             </strong>
         </p>
 
-        <form
-            action="<?= BASE_URL; ?>/admin/orders/update-status/<?= (int) $order['id']; ?>"
-            method="POST"
-        >
+        <form action="<?= BASE_URL; ?>/admin/orders/update-status/<?= (int) $order['id']; ?>" method="POST">
+            <?= \App\Core\CSRF::field(); ?>
 
             <div class="form-group" style="max-width:350px;">
 
