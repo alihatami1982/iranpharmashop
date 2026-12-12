@@ -118,6 +118,11 @@ $isActive = function ($path) use ($currentPath) {
         <span class="ico">▤</span>
         دسته‌بندی‌ها
     </a>
+    <a href="<?= BASE_URL ?>/admin/orders"
+        class="<?= $isActive('/admin/orders') ? 'active' : '' ?>">
+        <span class="ico">🛍</span>سفارش‌ها
+        <span class="count">۱۲</span>
+    </a>
 
 </nav>
 
@@ -139,11 +144,7 @@ $isActive = function ($path) use ($currentPath) {
             <span class="ico">▤</span>دسته‌بندی‌ها
         </a>
 
-        <a href="<?= BASE_URL ?>/admin/orders"
-           class="<?= $isActive('/admin/orders') ? 'active' : '' ?>">
-            <span class="ico">🛍</span>سفارش‌ها
-            <span class="count">۱۲</span>
-        </a>
+        
 
         <a href="<?= BASE_URL ?>/admin/customers"
            class="<?= $isActive('/admin/customers') ? 'active' : '' ?>">
