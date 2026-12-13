@@ -67,13 +67,18 @@ class Session
         return isset($_SESSION[$key]);
     }
 
+    
     /**
-     * پایان کامل نشست
+     * پایان نشست کاربر با حفظ سبد خرید
      */
     public static function destroy(): void
     {
         self::start();
 
+        // نگهداری موقت سبد خرید
+        $cart = $_SESSION['cart'] ?? [];
+
+        // پاک کردن سایر اطلاعات نشست
         $_SESSION = [];
 
         if (ini_get('session.use_cookies')) {
@@ -94,5 +99,14 @@ class Session
         }
 
         session_destroy();
+
+        // شروع نشست جدید و بازگرداندن سبد خرید
+        session_start();
+        session_regenerate_id(true);
+
+        if (!empty($cart)) {
+            $_SESSION['cart'] = $cart;
+        }
     }
+
 }

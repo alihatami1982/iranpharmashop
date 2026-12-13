@@ -3,6 +3,8 @@
 \App\Core\Session::start();
 
 $headerCart = \App\Core\Session::get('cart', []);
+$headerUserId = \App\Core\Session::get('user_id');
+$headerUserName = \App\Core\Session::get('user_name');
 
 $cartCount = 0;
 
@@ -149,7 +151,57 @@ function toman($price) {
                 </form>
 
                 <div class="header-actions ms-auto ms-lg-0 d-flex align-items-center gap-3">
-                    <a href="#" class="header-action">
+                    
+                    <?php if ($headerUserId): ?>
+
+                    <a href="<?= BASE_URL ?>/account" class="header-action">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M5 21v-2a7 7 0 0 1 14 0v2"/>
+                        </svg>
+                        <span class="d-none d-xl-inline">
+                            <?= htmlspecialchars($headerUserName ?? 'حساب کاربری', ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                    </a>
+
+                    <form action="<?= BASE_URL ?>/logout" method="POST" class="d-inline">
+                        <?= \App\Core\CSRF::field() ?>
+
+                        <button type="submit"
+                            class="header-action border-0 bg-transparent"
+                            style="cursor: pointer;">
+
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true">
+                                <path d="M10 17l5-5-5-5"/>
+                                <path d="M15 12H3"/>
+                                <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+                            </svg>
+
+                            <span class="d-none d-xl-inline">خروج</span>
+                        </button>
+                    </form>
+
+                    <?php else: ?>
+
+                    <a href="<?= BASE_URL ?>/login" class="header-action">
                         <svg xmlns="http://www.w3.org/2000/svg"
                             width="20"
                             height="20"
@@ -165,6 +217,9 @@ function toman($price) {
                         </svg>
                         <span class="d-none d-xl-inline">ورود | ثبت‌نام</span>
                     </a>
+
+                    <?php endif; ?>
+
                     <a href="#" class="header-action">
                         <svg xmlns="http://www.w3.org/2000/svg"
                             width="20"
