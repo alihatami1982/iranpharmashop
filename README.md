@@ -53,26 +53,62 @@ iran/
 ├── app/
 │   ├── Core/
 │   │   ├── Controller.php
+│   │   ├── CSRF.php
 │   │   ├── Database.php
 │   │   ├── Router.php
-│   │   ├── Session.php
-│   │   └── CSRF.php
+│   │   └── Session.php
 │   │
 │   ├── Controllers/
 │   │   ├── Admin/
+│   │   │   ├── CategoryController.php
+│   │   │   ├── DashboardController.php
+│   │   │   ├── OrderController.php
+│   │   │   └── ProductController.php
+│   │   │
 │   │   ├── Auth/
+│   │   │   └── AuthController.php
+│   │   │
 │   │   └── Frontend/
+│   │       ├── AboutController.php
+│   │       ├── CartController.php
+│   │       ├── CheckoutController.php
+│   │       ├── ContactController.php
+│   │       ├── HomeController.php
+│   │       ├── ProductController.php
+│   │       └── ShippingController.php
+│   │
+│   ├── helpers/
 │   │
 │   ├── Middleware/
 │   │   ├── AuthMiddleware.php
 │   │   └── RoleMiddleware.php
 │   │
 │   ├── Models/
+│   │   ├── Category.php
+│   │   └── Product.php
 │   │
 │   └── Views/
 │       ├── admin/
+│       │   ├── categories/
+│       │   ├── dashboard/
+│       │   ├── layouts/
+│       │   ├── messages/
+│       │   ├── orders/
+│       │   └── products/
+│       │
 │       ├── auth/
+│       │   └── login.php
+│       │
 │       └── frontend/
+│           ├── about/
+│           ├── cart/
+│           ├── checkout/
+│           ├── contact/
+│           ├── home/
+│           ├── layouts/
+│           ├── products/
+│           ├── shipping/
+│           └── home.php
 │
 ├── config/
 │
@@ -82,11 +118,13 @@ iran/
 ├── public/
 │   ├── assets/
 │   │   ├── css/
-│   │   ├── js/
 │   │   ├── fonts/
-│   │   └── img/
+│   │   ├── img/
+│   │   └── js/
+│   │
 │   ├── uploads/
 │   │   └── products/
+│   │
 │   └── index.php
 │
 ├── routes/
