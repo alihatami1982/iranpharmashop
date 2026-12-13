@@ -228,10 +228,19 @@ class CheckoutController extends Controller
 
             // تولید شماره سفارش
             $orderNumber = 'IR-' . date('YmdHis') . random_int(100, 999);
+            
+            // دریافت شناسه کاربر واردشده
+            // در خرید مهمان مقدار NULL ذخیره می‌شود
+            $userId = Session::get('user_id');
+
+            $userId = ($userId !== null && (int) $userId > 0)
+                ? (int) $userId
+                : null;
 
             // ثبت سفارش اصلی
             $stmt = $db->prepare("
                 INSERT INTO orders (
+                    user_id,
                     order_number,
                     customer_name,
                     customer_mobile,
@@ -241,6 +250,7 @@ class CheckoutController extends Controller
                     status,
                     payment_status
                 ) VALUES (
+                    :user_id,
                     :order_number,
                     :customer_name,
                     :customer_mobile,
@@ -253,6 +263,7 @@ class CheckoutController extends Controller
             ");
 
             $stmt->execute([
+                'user_id' => $userId,
                 'order_number' => $orderNumber,
                 'customer_name' => $recipientName,
                 'customer_mobile' => $recipientMobile,
@@ -262,6 +273,7 @@ class CheckoutController extends Controller
             ]);
 
             $orderId = (int) $db->lastInsertId();
+
 
             // ثبت اقلام سفارش و کاهش موجودی
             $itemStmt = $db->prepare("

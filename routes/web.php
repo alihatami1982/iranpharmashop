@@ -30,6 +30,10 @@ $router->get('/checkout/success', 'App\Controllers\Frontend\CheckoutController@s
 
 $router->get('/login','App\Controllers\Auth\AuthController@login');
 $router->post('/login/authenticate','App\Controllers\Auth\AuthController@authenticate');
+
+$router->get('/register','App\Controllers\Auth\AuthController@register');
+$router->post('/register/store','App\Controllers\Auth\AuthController@store');
+
 $router->post('/logout','App\Controllers\Auth\AuthController@logout',['auth']);
 
 // --------------------------------------------------

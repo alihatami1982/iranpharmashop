@@ -24,6 +24,160 @@ class AuthController extends Controller
         );
     }
 
+    /*** نمایش فرم ثبت‌نام مشتری*/
+    public function register(): void
+    {
+        $this->render(
+            'auth/register',
+            [
+                'pageTitle' => 'ایجاد حساب کاربری'
+            ],
+            'frontend/layouts/main'
+        );
+    }
+
+
+    /*** پردازش ثبت‌نام مشتری*/
+    public function store(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            exit('Method Not Allowed');
+        }
+
+        if (!CSRF::validate($_POST['_csrf_token'] ?? null)) {
+            http_response_code(403);
+            exit('درخواست نامعتبر است. لطفاً صفحه را دوباره بارگذاری کنید.');
+        }
+
+        $firstName = trim($_POST['first_name'] ?? '');
+        $lastName = trim($_POST['last_name'] ?? '');
+        $mobile = trim($_POST['mobile'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $birthDate = trim($_POST['birth_date'] ?? '');
+        $password = $_POST['password'] ?? '';
+        $passwordConfirmation = $_POST['password_confirmation'] ?? '';
+
+        $old = [
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'mobile' => $mobile,
+            'email' => $email,
+            'birth_date' => $birthDate
+        ];
+
+        $error = null;
+
+        if (
+            $firstName === '' ||
+            $lastName === '' ||
+            $mobile === '' ||
+            $password === '' ||
+            $passwordConfirmation === ''
+        ) {
+            $error = 'لطفاً تمام فیلدهای الزامی را تکمیل کنید.';
+        } elseif (!preg_match('/^09\d{9}$/', $mobile)) {
+            $error = 'شماره موبایل معتبر نیست.';
+        } elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $error = 'آدرس ایمیل معتبر نیست.';
+        } elseif ($password !== $passwordConfirmation) {
+            $error = 'رمز عبور و تکرار آن یکسان نیستند.';
+        } elseif (strlen($password) < 8) {
+            $error = 'رمز عبور باید حداقل ۸ کاراکتر باشد.';
+        }
+
+        if ($error !== null) {
+            $this->render(
+                'auth/register',
+                [
+                    'pageTitle' => 'ایجاد حساب کاربری',
+                    'error' => $error,
+                    'old' => $old
+                ],
+                'frontend/layouts/main'
+            );
+            return;
+        }
+
+        $db = Database::getInstance()->getConnection();
+
+        $check = $db->prepare("
+            SELECT id
+            FROM users
+            WHERE mobile = :mobile
+            LIMIT 1
+        ");
+        $check->execute(['mobile' => $mobile]);
+
+        if ($check->fetch(PDO::FETCH_ASSOC)) {
+            $error = 'این شماره موبایل قبلاً ثبت شده است.';
+        }
+
+        if ($error === null && $email !== '') {
+            $check = $db->prepare("
+                SELECT id
+                FROM users
+                WHERE email = :email
+                LIMIT 1
+            ");
+            $check->execute(['email' => $email]);
+
+            if ($check->fetch(PDO::FETCH_ASSOC)) {
+                $error = 'این ایمیل قبلاً ثبت شده است.';
+            }
+        }
+
+        if ($error !== null) {
+            $this->render(
+                'auth/register',
+                [
+                    'pageTitle' => 'ایجاد حساب کاربری',
+                    'error' => $error,
+                    'old' => $old
+                ],
+                'frontend/layouts/main'
+            );
+            return;
+        }
+
+        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+        $stmt = $db->prepare("
+            INSERT INTO users (
+                first_name,
+                last_name,
+                birth_date,
+                mobile,
+                email,
+                password,
+                role,
+                is_active
+            ) VALUES (
+                :first_name,
+                :last_name,
+                :birth_date,
+                :mobile,
+                :email,
+                :password,
+                'customer',
+                1
+            )
+        ");
+
+        $stmt->execute([
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'birth_date' => $birthDate !== '' ? $birthDate : null,
+            'mobile' => $mobile,
+            'email' => $email !== '' ? $email : null,
+            'password' => $passwordHash
+        ]);
+
+        header('Location: ' . BASE_URL . '/login?registered=1');
+        exit;
+    }
+
+
     /*** پردازش ورود کاربر*/
     public function authenticate(): void
     {
