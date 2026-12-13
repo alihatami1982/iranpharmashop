@@ -24,6 +24,13 @@ $router->get('/checkout', 'App\Controllers\Frontend\CheckoutController@index');
 $router->post('/checkout/process', 'App\Controllers\Frontend\CheckoutController@process');
 $router->get('/checkout/success', 'App\Controllers\Frontend\CheckoutController@success');
 
+// --------------------------------------------------
+// روت‌های احراز هویت
+// --------------------------------------------------
+
+$router->get('/login','App\Controllers\Auth\AuthController@login');
+$router->post('/login/authenticate','App\Controllers\Auth\AuthController@authenticate');
+$router->post('/logout','App\Controllers\Auth\AuthController@logout',['auth']);
 
 // --------------------------------------------------
 // روت‌های بخش مدیریت
