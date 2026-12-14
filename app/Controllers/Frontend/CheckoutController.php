@@ -7,18 +7,33 @@ namespace App\Controllers\Frontend;
 use App\Core\Controller;
 use App\Core\Database;
 use App\Core\Session;
+use App\Models\Cart;
 use App\Core\CSRF;
 
 class CheckoutController extends Controller
 {
+        
     /*** نمایش صفحه تسویه حساب */
     public function index(): void
     {
         Session::start();
 
-        $cart = Session::get('cart', []);
+        $userId = (int) Session::get('user_id', 0);
+        $userRole = Session::get('user_role');
 
-        // اگر سبد خرید خالی باشد، بازگشت به سبد خرید
+        $isCustomer = $userId > 0 && $userRole === 'customer';
+
+        $cartModel = null;
+
+        // دریافت سبد از دیتابیس برای مشتری
+        if ($isCustomer) {
+            $cartModel = new Cart();
+            $cart = $cartModel->getQuantities($userId);
+        } else {
+            // دریافت سبد از Session برای مهمان
+            $cart = Session::get('cart', []);
+        }
+
         if (empty($cart)) {
             header('Location: ' . BASE_URL . '/cart');
             exit;
@@ -26,7 +41,14 @@ class CheckoutController extends Controller
 
         $db = Database::getInstance()->getConnection();
 
-        $ids = array_keys($cart);
+        $ids = array_map('intval', array_keys($cart));
+        $ids = array_values(array_filter($ids, fn($id) => $id > 0));
+
+        if (empty($ids)) {
+            header('Location: ' . BASE_URL . '/cart');
+            exit;
+        }
+
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
 
         $stmt = $db->prepare("
@@ -54,7 +76,16 @@ class CheckoutController extends Controller
             // کنترل موجودی
             if ($quantity > (int) $product['stock']) {
                 $quantity = (int) $product['stock'];
-                $cart[$id] = $quantity;
+
+                if ($isCustomer) {
+                    if ($quantity > 0) {
+                        $cartModel->updateItem($userId, $id, $quantity);
+                    } else {
+                        $cartModel->removeItem($userId, $id);
+                    }
+                } else {
+                    $cart[$id] = $quantity;
+                }
             }
 
             if ($quantity <= 0) {
@@ -70,7 +101,10 @@ class CheckoutController extends Controller
             $products[] = $product;
         }
 
-        Session::set('cart', $cart);
+        // ذخیره تغییرات فقط برای سبد مهمان
+        if (!$isCustomer) {
+            Session::set('cart', $cart);
+        }
 
         if (empty($products)) {
             header('Location: ' . BASE_URL . '/cart');
@@ -92,7 +126,9 @@ class CheckoutController extends Controller
     }
 
 
-    /*** پردازش و ثبت نهایی سفارش*/
+
+    
+    /*** پردازش و ثبت نهایی سفارش */
     public function process(): void
     {
         Session::start();
@@ -107,7 +143,19 @@ class CheckoutController extends Controller
             exit('درخواست نامعتبر است. صفحه را تازه‌سازی کنید.');
         }
 
-        $cart = Session::get('cart', []);
+        $userId = (int) Session::get('user_id', 0);
+        $userRole = Session::get('user_role');
+
+        $isCustomer = $userId > 0 && $userRole === 'customer';
+
+        // دریافت سبد از منبع صحیح
+        if ($isCustomer) {
+            $cartModel = new Cart();
+            $cart = $cartModel->getQuantities($userId);
+        } else {
+            $cartModel = null;
+            $cart = Session::get('cart', []);
+        }
 
         if (empty($cart)) {
             header('Location: ' . BASE_URL . '/cart');
@@ -165,18 +213,19 @@ class CheckoutController extends Controller
         try {
             $db->beginTransaction();
 
-            // خواندن محصولات و قفل کردن رکوردها برای جلوگیری از فروش بیش از موجودی
+            // اعتبارسنجی شناسه محصولات
             $ids = array_map('intval', array_keys($cart));
             $ids = array_values(array_filter($ids, fn($id) => $id > 0));
 
             if (empty($ids)) {
-                throw new RuntimeException('سبد خرید معتبر نیست.');
+                throw new \RuntimeException('سبد خرید معتبر نیست.');
             }
 
             sort($ids);
 
             $placeholders = implode(',', array_fill(0, count($ids), '?'));
 
+            // قفل محصولات برای جلوگیری از فروش بیش از موجودی
             $stmt = $db->prepare("
                 SELECT id, name, sku, price, stock
                 FROM products
@@ -190,7 +239,9 @@ class CheckoutController extends Controller
             $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
             if (count($rows) !== count($ids)) {
-                throw new RuntimeException('یکی از محصولات سبد خرید دیگر در دسترس نیست.');
+                throw new \RuntimeException(
+                    'یکی از محصولات سبد خرید دیگر در دسترس نیست.'
+                );
             }
 
             $orderItems = [];
@@ -202,7 +253,7 @@ class CheckoutController extends Controller
                 $stock = (int) $product['stock'];
 
                 if ($quantity <= 0 || $quantity > 99 || $quantity > $stock) {
-                    throw new RuntimeException(
+                    throw new \RuntimeException(
                         'موجودی محصول «' . $product['name'] . '» کافی نیست.'
                     );
                 }
@@ -228,14 +279,9 @@ class CheckoutController extends Controller
 
             // تولید شماره سفارش
             $orderNumber = 'IR-' . date('YmdHis') . random_int(100, 999);
-            
-            // دریافت شناسه کاربر واردشده
-            // در خرید مهمان مقدار NULL ذخیره می‌شود
-            $userId = Session::get('user_id');
 
-            $userId = ($userId !== null && (int) $userId > 0)
-                ? (int) $userId
-                : null;
+            // فقط مشتری واردشده به سفارش متصل می‌شود
+            $orderUserId = $isCustomer ? $userId : null;
 
             // ثبت سفارش اصلی
             $stmt = $db->prepare("
@@ -263,7 +309,7 @@ class CheckoutController extends Controller
             ");
 
             $stmt->execute([
-                'user_id' => $userId,
+                'user_id' => $orderUserId,
                 'order_number' => $orderNumber,
                 'customer_name' => $recipientName,
                 'customer_mobile' => $recipientMobile,
@@ -273,7 +319,6 @@ class CheckoutController extends Controller
             ]);
 
             $orderId = (int) $db->lastInsertId();
-
 
             // ثبت اقلام سفارش و کاهش موجودی
             $itemStmt = $db->prepare("
@@ -321,7 +366,9 @@ class CheckoutController extends Controller
                 ]);
 
                 if ($stockStmt->rowCount() !== 1) {
-                    throw new RuntimeException('خطا در به‌روزرسانی موجودی محصول.');
+                    throw new \RuntimeException(
+                        'خطا در به‌روزرسانی موجودی محصول.'
+                    );
                 }
             }
 
@@ -362,13 +409,23 @@ class CheckoutController extends Controller
                 'delivery_notes' => $deliveryNotes !== '' ? $deliveryNotes : null
             ]);
 
+            // پاک کردن سبد مشتری داخل تراکنش
+            if ($isCustomer) {
+                $cartModel->clearCart($userId);
+            }
+
+            // ثبت نهایی تمام عملیات
             $db->commit();
 
-            // پاک کردن سبد خرید پس از ثبت موفق سفارش
-            Session::remove('cart');
+            // پاک کردن سبد مهمان فقط پس از ثبت موفق سفارش
+            if (!$isCustomer) {
+                Session::remove('cart');
+            }
 
-            // انتقال به صفحه نتیجه سفارش
-            header('Location: ' . BASE_URL . '/checkout/success?order=' . urlencode($orderNumber));
+            header(
+                'Location: ' . BASE_URL .
+                '/checkout/success?order=' . urlencode($orderNumber)
+            );
             exit;
 
         } catch (\Throwable $e) {
@@ -385,9 +442,13 @@ class CheckoutController extends Controller
     }
 
 
-    /*** نمایش نتیجه موفق ثبت سفارش*/
+
+    
+    /*** نمایش نتیجه موفق ثبت سفارش */
     public function success(): void
     {
+        Session::start();
+
         $orderNumber = trim($_GET['order'] ?? '');
 
         if ($orderNumber === '') {
@@ -395,9 +456,12 @@ class CheckoutController extends Controller
             exit;
         }
 
+        $userId = (int) Session::get('user_id', 0);
+        $userRole = Session::get('user_role');
+
         $db = Database::getInstance()->getConnection();
 
-        $stmt = $db->prepare("
+        $sql = "
             SELECT
                 id,
                 order_number,
@@ -409,12 +473,27 @@ class CheckoutController extends Controller
                 created_at
             FROM orders
             WHERE order_number = :order_number
-            LIMIT 1
-        ");
+        ";
 
-        $stmt->execute([
+        if ($userRole === 'customer' && $userId > 0) {
+            $sql .= " AND user_id = :user_id";
+        } else {
+            $sql .= " AND user_id IS NULL";
+        }
+
+        $sql .= " LIMIT 1";
+
+        $stmt = $db->prepare($sql);
+
+        $params = [
             'order_number' => $orderNumber
-        ]);
+        ];
+
+        if ($userRole === 'customer' && $userId > 0) {
+            $params['user_id'] = $userId;
+        }
+
+        $stmt->execute($params);
 
         $order = $stmt->fetch(\PDO::FETCH_ASSOC);
 
@@ -434,5 +513,6 @@ class CheckoutController extends Controller
             'frontend/layouts/main'
         );
     }
+
 
 }

@@ -201,13 +201,12 @@ $total = (float) ($total ?? 0);
                         </strong>
                     </div>
 
-                    <button
-                        type="button"
+                    <a
+                        href="<?= BASE_URL ?>/checkout"
                         class="btn btn-green w-100 mt-3"
-                        disabled
                     >
                         ادامه فرایند خرید
-                    </button>
+                    </a>
 
                 </div>
 

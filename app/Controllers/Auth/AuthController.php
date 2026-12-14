@@ -8,6 +8,7 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Core\Session;
 use App\Core\CSRF;
+use App\Models\Cart;
 use PDO;
 
 class AuthController extends Controller
@@ -237,9 +238,29 @@ class AuthController extends Controller
 
         Session::regenerate();
 
+        
         Session::set('user_id', (int) $user['id']);
         Session::set('user_role', $user['role']);
         Session::set('user_name', $user['first_name'] . ' ' . $user['last_name']);
+
+        // ادغام سبد مهمان با سبد دیتابیسی مشتری
+        if ($user['role'] === 'customer') {
+
+            $sessionCart = Session::get('cart', []);
+
+            if (!empty($sessionCart)) {
+                $cartModel = new Cart();
+
+                $cartModel->mergeSessionCart(
+                    (int) $user['id'],
+                    $sessionCart
+                );
+
+                // حذف سبد موقت پس از ادغام موفق
+                Session::remove('cart');
+            }
+        }
+
 
         $update = $db->prepare("
             UPDATE users

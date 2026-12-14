@@ -1,16 +1,32 @@
 <?php
 
+
 \App\Core\Session::start();
 
-$headerCart = \App\Core\Session::get('cart', []);
-$headerUserId = \App\Core\Session::get('user_id');
+$headerUserId = (int) \App\Core\Session::get('user_id', 0);
+$headerUserRole = \App\Core\Session::get('user_role');
 $headerUserName = \App\Core\Session::get('user_name');
 
 $cartCount = 0;
 
-foreach ($headerCart as $quantity) {
-    $cartCount += (int) $quantity;
+if ($headerUserId > 0 && $headerUserRole === 'customer') {
+
+    $cartModel = new \App\Models\Cart();
+    $cartItems = $cartModel->getItems($headerUserId);
+
+    foreach ($cartItems as $item) {
+        $cartCount += (int) $item['quantity'];
+    }
+
+} else {
+
+    $headerCart = \App\Core\Session::get('cart', []);
+
+    foreach ($headerCart as $quantity) {
+        $cartCount += (int) $quantity;
+    }
 }
+
 
 function toman($price) {
     return number_format($price, 0, '.', ',') . ' تومان';

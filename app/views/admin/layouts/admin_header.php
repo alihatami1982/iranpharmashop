@@ -213,7 +213,7 @@ $isActive = function ($path) use ($currentPath) {
             <span class="ico">♙</span>کاربران و دسترسی‌ها
         </a>
 
-    </nav>
+    </nav> -->
 
     <div class="nav-label">سایر</div>
 
@@ -229,7 +229,7 @@ $isActive = function ($path) use ($currentPath) {
             <span class="ico">ⓘ</span>پشتیبانی
         </a>
 
-    </nav> -->
+    </nav>
 
     <div class="side-bottom">
         <div class="profile">
@@ -239,6 +239,18 @@ $isActive = function ($path) use ($currentPath) {
                 <small>دسترسی مدیر کل</small>
             </div>
         </div>
+
+        <form action="<?= BASE_URL ?>/logout" method="POST">
+            <input
+                type="hidden"
+                name="_csrf_token"
+                value="<?= htmlspecialchars(\App\Core\CSRF::token()) ?>"
+            >
+
+            <button type="submit" class="btn btn-outline-danger w-100 mt-3">
+                خروج از حساب
+            </button>
+        </form>
     </div>
 
 </aside>

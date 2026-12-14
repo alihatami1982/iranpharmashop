@@ -67,18 +67,22 @@ class Session
         return isset($_SESSION[$key]);
     }
 
-    
+   
     /**
-     * پایان نشست کاربر با حفظ سبد خرید
+     * پایان نشست کاربر با حفظ سبد مهمان
      */
     public static function destroy(): void
     {
         self::start();
 
-        // نگهداری موقت سبد خرید
-        $cart = $_SESSION['cart'] ?? [];
+        // فقط سبد مهمان حفظ می‌شود؛
+        // سبد مشتری در دیتابیس نگهداری می‌شود.
+        $cart = [];
 
-        // پاک کردن سایر اطلاعات نشست
+        if (!isset($_SESSION['user_id'])) {
+            $cart = $_SESSION['cart'] ?? [];
+        }
+
         $_SESSION = [];
 
         if (ini_get('session.use_cookies')) {
@@ -100,13 +104,15 @@ class Session
 
         session_destroy();
 
-        // شروع نشست جدید و بازگرداندن سبد خرید
+        // شروع نشست جدید
         session_start();
         session_regenerate_id(true);
 
+        // بازگرداندن سبد مهمان در صورت وجود
         if (!empty($cart)) {
             $_SESSION['cart'] = $cart;
         }
     }
-
+ 
+   
 }
