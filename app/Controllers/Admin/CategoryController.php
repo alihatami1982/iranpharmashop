@@ -1,91 +1,86 @@
 <?php
+
 namespace App\Controllers\Admin;
 
-use App\Core\Database;
 use App\Core\Controller;
-use App\Models\Category; // اگر مدل ساخته‌اید
+use App\Models\Category;
+use App\Core\Database;
 
-class CategoryController extends Controller {
+class CategoryController extends Controller
+{
+    private Category $categoryModel;
 
-    public function index() {
-        $db = Database::getInstance()->getConnection();
-        $stmt = $db->query("SELECT * FROM categories ORDER BY id DESC");
-        $categories = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-
-        $data = ['title' => 'لیست دسته‌بندی‌ها', 'categories' => $categories];
-        $this->render('admin/categories/index', $data, 'admin/layouts/admin');
+    public function __construct()
+    {
+        $this->categoryModel = new Category();
     }
 
-    // نمایش فرم ایجاد دسته جدید
-    public function create() {
-        // ۱. گرفتن تمام دسته‌ها برای پر کردن لیست "دسته والد"
-        $db = Database::getInstance()->getConnection();
-        $stmt = $db->query("SELECT id, name FROM categories ORDER BY name ASC");
-        $all_categories = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    /**
+     * نمایش فهرست دسته‌بندی‌ها
+     */
+    public function index()
+    {
+        $categories = $this->categoryModel->getTreeList();
 
         $data = [
-            'title' => 'افزودن دسته‌بندی جدید',
-            'categories' => $all_categories // ارسال لیست به ویو
+            'title' => 'مدیریت دسته‌بندی‌ها',
+            'categories' => $categories
         ];
-        $this->render('admin/categories/create', $data, 'admin/layouts/admin');
+
+        $this->render(
+            'admin/categories/index',
+            $data,
+            'admin/layouts/admin'
+        );
     }
 
-    // ذخیره داده‌ها در دیتابیس
-    public function store() {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $name = trim($_POST['name']);
-            $parent_id = !empty($_POST['parent_id']) ? $_POST['parent_id'] : 0;
-    
-            // اصلاح تولید اسلاگ:
-            // ابتدا سعی می‌کنیم اسلاگ لاتین بسازیم
-            $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name)));
-    
-            // اگر اسلاگ خالی بود یا فقط شامل علامت بود (به دلیل فارسی بودن نام)، 
-            // از خود نام استفاده می‌کنیم تا تداخل ایجاد نشود
-            if (empty($slug) || $slug === '-') {
-                $slug = $name; 
-            }
-    
-            $db = Database::getInstance()->getConnection();
-            
-            try {
-                $stmt = $db->prepare("INSERT INTO categories (name, slug, parent_id) VALUES (?, ?, ?)");
-                $stmt->execute([$name, $slug, $parent_id]);
-    
-                header("Location: " . BASE_URL . "/admin/categories");
-                exit;
-            } catch (\PDOException $e) {
-                // اگر باز هم اسلاگ تکراری بود (مثلاً دو دسته با نام دقیق یکسان)
-                if ($e->getCode() == 23000) {
-                    die("خطا: این نام یا اسلاگ قبلاً ثبت شده است.");
-                } else {
-                    die("خطای دیتابیس: " . $e->getMessage());
-                }
-            }
-        }
+    /**
+     * نمایش فرم ایجاد دسته‌بندی
+     */
+    public function create()
+    {
+        $data = [
+            'title' => 'افزودن دسته‌بندی جدید',
+            'categories' => $this->categoryModel->getTreeList()
+        ];
+
+        $this->render(
+            'admin/categories/create',
+            $data,
+            'admin/layouts/admin'
+        );
     }
-    
-    // ویرایش دسته‌بندی
-    public function update($id) {
+
+    /**
+     * ثبت دسته‌بندی جدید
+     */
+    public function store()
+    {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header("Location: " . BASE_URL . "/admin/categories");
+            header('Location: ' . BASE_URL . '/admin/categories');
             exit;
         }
 
-        $id = (int)$id;
         $name = trim($_POST['name'] ?? '');
-        $parent_id = (int)($_POST['parent_id'] ?? 0);
+        $parentId = (int) ($_POST['parent_id'] ?? 0);
 
-        if ($id <= 0 || $name === '') {
-            die('اطلاعات دسته‌بندی معتبر نیست.');
+        if ($name === '') {
+            die('نام دسته‌بندی الزامی است.');
         }
 
-        // جلوگیری از انتخاب خود دسته به عنوان والد
-        if ($parent_id === $id) {
-            die('یک دسته‌بندی نمی‌تواند والد خودش باشد.');
+        if ($parentId > 0) {
+            $db = Database::getInstance()->getConnection();
+
+            $stmt = $db->prepare(
+                "SELECT COUNT(*) FROM categories WHERE id = ?"
+            );
+            $stmt->execute([$parentId]);
+
+            if (!$stmt->fetchColumn()) {
+                die('دسته‌بندی والد معتبر نیست.');
+            }
         }
 
-        // تولید اسلاگ
         $slug = strtolower(
             trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-')
         );
@@ -94,7 +89,76 @@ class CategoryController extends Controller {
             $slug = $name;
         }
 
+        try {
+            $this->categoryModel->create(
+                $name,
+                $slug,
+                $parentId > 0 ? $parentId : null
+            );
+
+            header('Location: ' . BASE_URL . '/admin/categories');
+            exit;
+
+        } catch (\PDOException $e) {
+            if ($e->getCode() === '23000') {
+                die('این نام یا اسلاگ قبلاً ثبت شده است.');
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * ویرایش دسته‌بندی
+     */
+    public function update($id)
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/admin/categories');
+            exit;
+        }
+
+        $id = (int) $id;
+        $name = trim($_POST['name'] ?? '');
+        $parentId = (int) ($_POST['parent_id'] ?? 0);
+
+        if ($id <= 0 || $name === '') {
+            die('اطلاعات دسته‌بندی معتبر نیست.');
+        }
+
         $db = Database::getInstance()->getConnection();
+
+        // بررسی وجود دسته‌بندی
+        $stmt = $db->prepare(
+            "SELECT COUNT(*) FROM categories WHERE id = ?"
+        );
+        $stmt->execute([$id]);
+
+        if (!$stmt->fetchColumn()) {
+            die('دسته‌بندی موردنظر پیدا نشد.');
+        }
+
+        // جلوگیری از انتخاب خود دسته و زیرمجموعه‌های آن
+        if ($parentId > 0) {
+            $allowedParents = $this->categoryModel->getTreeList($id);
+
+            $allowedIds = array_map(
+                static fn($category) => (int) $category['id'],
+                $allowedParents
+            );
+
+            if (!in_array($parentId, $allowedIds, true)) {
+                die('دسته‌بندی والد انتخاب‌شده معتبر نیست.');
+            }
+        }
+
+        $slug = strtolower(
+            trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-')
+        );
+
+        if ($slug === '') {
+            $slug = $name;
+        }
 
         try {
             $stmt = $db->prepare("
@@ -106,19 +170,52 @@ class CategoryController extends Controller {
             $stmt->execute([
                 $name,
                 $slug,
-                $parent_id,
+                $parentId > 0 ? $parentId : null,
                 $id
             ]);
 
-            header("Location: " . BASE_URL . "/admin/categories");
+            header('Location: ' . BASE_URL . '/admin/categories');
             exit;
 
         } catch (\PDOException $e) {
-            if ($e->getCode() == '23000') {
+            if ($e->getCode() === '23000') {
                 die('این نام یا اسلاگ قبلاً ثبت شده است.');
             }
 
-            die('خطا در ویرایش دسته‌بندی: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    /**
+     * حذف دسته‌بندی
+     */
+    public function delete($id)
+    {
+        $id = (int) $id;
+
+        if ($id <= 0) {
+            die('شناسه دسته‌بندی معتبر نیست.');
+        }
+
+        $db = Database::getInstance()->getConnection();
+
+        $stmt = $db->prepare(
+            "SELECT COUNT(*) FROM categories WHERE parent_id = ?"
+        );
+        $stmt->execute([$id]);
+
+        if ((int) $stmt->fetchColumn() > 0) {
+            die('ابتدا زیرمجموعه‌های این دسته‌بندی را حذف یا جابه‌جا کنید.');
+        }
+
+        try {
+            $this->categoryModel->delete($id);
+
+            header('Location: ' . BASE_URL . '/admin/categories');
+            exit;
+
+        } catch (\PDOException $e) {
+            die('حذف دسته‌بندی انجام نشد.');
         }
     }
 }

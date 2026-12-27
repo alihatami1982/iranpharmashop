@@ -146,8 +146,8 @@
                     <select class="field" name="category_id">
                         <option value="">انتخاب کنید...</option>
                         <?php foreach ($categories as $category): ?>
-                            <option value="<?= $category['id'] ?>">
-                                <?= htmlspecialchars($category['name']) ?>
+                            <option value="<?= (int) $category['id'] ?>">
+                                <?= htmlspecialchars($category['display_name'], ENT_QUOTES, 'UTF-8') ?>
                             </option>
                         <?php endforeach; ?>
                     </select>

@@ -28,10 +28,11 @@ class Product {
 
 
     // متدی برای گرفتن همه دسته های محصولات
-    public function getAllCategories() {
-        $stmt = $this->db->prepare("SELECT id, name FROM categories ORDER BY name ASC");
-        $stmt->execute();
-        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    public function getAllCategories(): array
+    {
+        $categoryModel = new Category();
+
+        return $categoryModel->getTreeList();
     }
 
     // متدی برای یافتن یک محصول با شماره آی دی

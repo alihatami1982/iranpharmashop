@@ -43,7 +43,7 @@
                     <select name="category_id" class="field" required>
                         <?php foreach ($categories as $category): ?>
                             <option value="<?= $category['id'] ?>" <?= ($category['id'] == $product['category_id']) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($category['name']) ?>
+                                <?= htmlspecialchars($category['display_name'], ENT_QUOTES, 'UTF-8') ?>
                             </option>
                         <?php endforeach; ?>
                     </select>

@@ -15,9 +15,7 @@ class ProductController extends Controller {
         $this->model = new Product(); 
     }
 
-        /**
-     * یک متد کمکی برای ارسال پاسخ‌های JSON (چون از Fetch استفاده می‌کنیم)
-     */
+    // یک متد کمکی برای ارسال پاسخ‌های جیسون (چون از فچ استفاده می‌کنیم)
     private function sendJsonResponse($data, $statusCode = 200) {
         http_response_code($statusCode);
         header('Content-Type: application/json; charset=utf-8');
@@ -45,11 +43,8 @@ class ProductController extends Controller {
         $stmt->execute();
         $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $sql = "SELECT * FROM categories ORDER BY id DESC";
-
-        $stmt = $db->prepare($sql);
-        $stmt->execute();
-        $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $categoryModel = new \App\Models\Category();
+        $categories = $categoryModel->getTreeList();
 
         $data = [
             'title' => 'لیست محصولات',

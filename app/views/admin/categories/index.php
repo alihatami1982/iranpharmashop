@@ -1,8 +1,12 @@
-<!-- app/Views/admin/categories/index.php -->
+<?php
+$e = static fn($value): string =>
+    htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
+?>
+
 <header class="welcome">
     <button class="hamb" onclick="toggleMenu()" aria-label="باز کردن منو">☰</button>
     <div class="title">
-        <h1 id="topTitle">دسته‌بندی‌های</h1>
+        <h1 id="topTitle">دسته‌بندی‌ها</h1>
         <p id="topSubtitle">نمای کلی دسته‌بندی‌های فروشگاه شما</p>
     </div>
     <div class="search"><span>⌕</span><input placeholder="جستجو در پنل..."></div>
@@ -12,14 +16,18 @@
         <div><b>مدیر فروشگاه</b><small>خوش آمدید</small></div>
     </div>
 </header>
+
 <section class="page active" id="page-categories">
+
     <div class="table-title">
         <div>
-        <h2>فهرست دسته‌بندی‌های فروشگاه</h2>
+            <h2>فهرست دسته‌بندی‌های فروشگاه</h2>
             <p>گروه‌بندی محصولات فروشگاه</p>
         </div>
-        <!-- <button class="btn" onclick="openModal('categoryModal')">  ＋ دسته‌بندی جدید</button> -->
-        <button class="btn" type="button" onclick="openCategoryModal()"> ＋ دسته‌بندی جدید </button>
+
+        <button class="btn" type="button" onclick="openCategoryModal()">
+            ＋ دسته‌بندی جدید
+        </button>
     </div>
 
     <style>
@@ -28,17 +36,36 @@
             flex-direction: column;
             align-items: flex-start;
             gap: 12px;
+            position: relative;
         }
 
         .category-info {
             display: flex;
             flex-direction: column;
             gap: 5px;
+            min-width: 0;
         }
 
         .category-info small {
             color: var(--muted);
             font-size: 12px;
+        }
+
+        .category-name {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            line-height: 1.8;
+        }
+
+        .category-level {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .category-parent {
+            color: var(--muted);
+            font-size: 11px;
         }
 
         .category-actions {
@@ -79,41 +106,52 @@
             filter: brightness(.95);
         }
     </style>
+
     <div class="category-grid">
+
         <?php if (!empty($categories)): ?>
+
             <?php foreach ($categories as $cat): ?>
+
                 <div class="card category">
 
                     <span class="thumb">🧴</span>
 
                     <div class="category-info">
-                        <b><?= htmlspecialchars($cat['name']); ?></b>
-                        <!-- <small><?= (int)$cat['id']; ?> محصول</small> -->
+
+                        <b class="category-name">
+                            <?php if ((int)($cat['level'] ?? 0) > 0): ?>
+                                <span class="category-level">└</span>
+                            <?php endif; ?>
+
+                            <?= $e($cat['name']) ?>
+                        </b>
+
+                        <?php if (!empty($cat['parent_id'])): ?>
+                            <small>
+                                زیرمجموعه دسته والد
+                            </small>
+                        <?php else: ?>
+                            <small>دسته اصلی</small>
+                        <?php endif; ?>
+
                     </div>
 
                     <div class="category-actions">
 
-                        <!-- ویرایش -->
-                        <!-- <a href="<?= BASE_URL ?>/admin/categories/edit/<?= (int)$cat['id']; ?>"
-                        class="btn small btn-edit">
+                        <button
+                            type="button"
+                            class="btn small btn-edit"
+                            onclick="editCategory(
+                                <?= (int)$cat['id'] ?>,
+                                <?= $e(json_encode($cat['name'], JSON_UNESCAPED_UNICODE)) ?>,
+                                <?= (int)($cat['parent_id'] ?? 0) ?>
+                            )">
                             ✏️ ویرایش
-                        </a> -->
-                        <div class="category-actions">
+                        </button>
 
-                            <button type="button"
-                                    class="btn small btn-edit"
-                                    onclick="editCategory(
-                                        <?= (int)$cat['id'] ?>,
-                                        <?= htmlspecialchars(json_encode($cat['name']), ENT_QUOTES, 'UTF-8') ?>,
-                                        <?= (int)($cat['parent_id'] ?? 0) ?>
-                                    )">
-                                ✏️ ویرایش
-                            </button>
-
-                        </div>
-
-                        <!-- حذف -->
-                        <form action="<?= BASE_URL ?>/admin/categories/delete/<?= (int)$cat['id']; ?>"
+                        <form
+                            action="<?= BASE_URL ?>/admin/categories/delete/<?= (int)$cat['id'] ?>"
                             method="POST"
                             onsubmit="return confirm('آیا از حذف این دسته‌بندی مطمئن هستید؟');">
 
@@ -122,61 +160,34 @@
                             </button>
                         </form>
 
-                        <!-- فعال / غیرفعال -->
-                        <form action="<?= BASE_URL ?>/admin/categories/change-status/<?= (int)$cat['id']; ?>"
+                        <form
+                            action="<?= BASE_URL ?>/admin/categories/change-status/<?= (int)$cat['id'] ?>"
                             method="POST">
 
                             <button type="submit" class="btn small btn-status">
-                                <?= !empty($cat['is_active']) ? '⏸ غیرفعال‌سازی' : '▶ فعال‌سازی'; ?>
+                                <?= !empty($cat['is_active']) ? '⏸ غیرفعال‌سازی' : '▶ فعال‌سازی' ?>
                             </button>
                         </form>
 
                     </div>
 
                 </div>
+
             <?php endforeach; ?>
+
         <?php else: ?>
+
             <div class="card">
                 <h2>هیچ دسته‌ای وجود ندارد.</h2>
             </div>
+
         <?php endif; ?>
+
     </div>
-</section>          
+</section>
 
-<!-- <style>
-    #categoryModal .modal-content {
-    border: none;
-    border-radius: 14px;
-    overflow: hidden;
-    }
+<!-- مودال افزودن و ویرایش دسته‌بندی -->
 
-    #categoryModal .modal-header {
-        background: var(--mint);
-        border-bottom: 1px solid var(--line);
-    }
-
-    #categoryModal .modal-title {
-        color: var(--deep);
-        font-weight: 700;
-    }
-
-    #categoryModal .form-control {
-        width: 100%;
-        padding: 10px 12px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        font-family: inherit;
-    }
-
-    #categoryModal .form-control:focus {
-        border-color: var(--g);
-        outline: none;
-        box-shadow: 0 0 0 3px rgba(8, 116, 67, .1);
-    }
-</style> -->
-
-
-<!-- مودال افزودن دسته‌بندی جدید -->
 <div class="modal-backdrop"
      id="categoryModal"
      onclick="backdropClose(event,'categoryModal')">
@@ -184,6 +195,7 @@
     <div class="modal">
 
         <div class="panel-head">
+
             <h3 id="categoryModalTitle">افزودن دسته‌بندی جدید</h3>
 
             <button class="mobile-close"
@@ -191,65 +203,96 @@
                     onclick="closeModal('categoryModal')">
                 ✕
             </button>
+
         </div>
 
-        <form action="<?= BASE_URL ?>/admin/categories/store"
-              method="POST"
-              id="categoryForm">
+        <form
+            action="<?= BASE_URL ?>/admin/categories/store"
+            method="POST"
+            id="categoryForm">
 
             <div class="form-grid">
 
                 <div class="form-group">
+
                     <label for="category-name">نام دسته‌بندی</label>
-                    <input class="field"
-                           type="text"
-                           name="name"
-                           id="category-name"
-                           required
-                           placeholder="مثلاً مراقبت از پوست">
+
+                    <input
+                        class="field"
+                        type="text"
+                        name="name"
+                        id="category-name"
+                        required
+                        placeholder="مثلاً مراقبت از پوست">
+
                 </div>
 
                 <div class="form-group">
+
                     <label for="parent-id">دسته والد</label>
 
-                    <select class="field"
-                            name="parent_id"
-                            id="parent-id">
+                    <select
+                        class="field"
+                        name="parent_id"
+                        id="parent-id">
 
                         <option value="0">بدون دسته والد</option>
 
                         <?php foreach ($categories as $category): ?>
+
                             <option value="<?= (int)$category['id'] ?>">
-                                <?= htmlspecialchars($category['name']) ?>
+                                <?= $e($category['display_name'] ?? $category['name']) ?>
                             </option>
+
                         <?php endforeach; ?>
 
                     </select>
+
                 </div>
 
             </div>
 
-            <button type="submit"
-                    class="btn"
-                    id="categorySubmitBtn"
-                    style="margin-top:15px">
+            <button
+                type="submit"
+                class="btn"
+                id="categorySubmitBtn"
+                style="margin-top:15px">
+
                 ثبت دسته‌بندی
+
             </button>
 
         </form>
 
     </div>
+
 </div>
 
 <script>
-    const categoryBaseUrl = '<?= BASE_URL ?>';
+    const categoryBaseUrl = <?= json_encode(BASE_URL) ?>;
+
+    const categoryTree = <?= json_encode(
+        array_map(
+            static fn($category) => [
+                'id' => (int)$category['id'],
+                'parent_id' => (int)($category['parent_id'] ?? 0),
+                'name' => (string)$category['name'],
+                'display_name' => (string)($category['display_name'] ?? $category['name'])
+            ],
+            $categories ?? []
+        ),
+        JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
+    ) ?>;
 
     function openCategoryModal() {
+
         const form = document.getElementById('categoryForm');
 
         form.reset();
 
         form.action = categoryBaseUrl + '/admin/categories/store';
+
+        populateParentOptions();
 
         document.getElementById('categoryModalTitle').textContent =
             'افزودن دسته‌بندی جدید';
@@ -261,10 +304,16 @@
     }
 
     function editCategory(id, name, parentId) {
+
         const form = document.getElementById('categoryForm');
 
+        form.reset();
+
+        populateParentOptions(id);
+
         document.getElementById('category-name').value = name;
-        document.getElementById('parent-id').value = parentId;
+
+        document.getElementById('parent-id').value = parentId || 0;
 
         form.action = categoryBaseUrl + '/admin/categories/update/' + id;
 
@@ -276,5 +325,61 @@
 
         document.getElementById('categoryModal').classList.add('show');
     }
-</script>
 
+    function populateParentOptions(excludeId = null) {
+
+        const select = document.getElementById('parent-id');
+
+        select.innerHTML = '';
+
+        const rootOption = document.createElement('option');
+        rootOption.value = '0';
+        rootOption.textContent = 'بدون دسته والد';
+
+        select.appendChild(rootOption);
+
+        const excluded = new Set();
+
+        if (excludeId !== null) {
+
+            excluded.add(Number(excludeId));
+
+            let changed = true;
+
+            while (changed) {
+
+                changed = false;
+
+                categoryTree.forEach(category => {
+
+                    if (
+                        excluded.has(Number(category.parent_id)) &&
+                        !excluded.has(Number(category.id))
+                    ) {
+                        excluded.add(Number(category.id));
+                        changed = true;
+                    }
+
+                });
+
+            }
+
+        }
+
+        categoryTree.forEach(category => {
+
+            if (excluded.has(Number(category.id))) {
+                return;
+            }
+
+            const option = document.createElement('option');
+
+            option.value = category.id;
+            option.textContent = category.display_name;
+
+            select.appendChild(option);
+
+        });
+
+    }
+</script>
