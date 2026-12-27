@@ -218,4 +218,39 @@ class CategoryController extends Controller
             die('حذف دسته‌بندی انجام نشد.');
         }
     }
+
+
+    //  تغییر وضعیت فعال / غیرفعال دسته‌بندی
+    public function changeStatus($id)
+    {
+        $id = (int) $id;
+
+        if ($id <= 0) {
+            die('شناسه دسته‌بندی معتبر نیست.');
+        }
+
+        $db = Database::getInstance()->getConnection();
+
+        $stmt = $db->prepare(
+            "SELECT is_active FROM categories WHERE id = ?"
+        );
+        $stmt->execute([$id]);
+
+        $category = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+        if (!$category) {
+            die('دسته‌بندی موردنظر پیدا نشد.');
+        }
+
+        $newStatus = (int) $category['is_active'] === 1 ? 0 : 1;
+
+        $stmt = $db->prepare(
+            "UPDATE categories SET is_active = ? WHERE id = ?"
+        );
+
+        $stmt->execute([$newStatus, $id]);
+
+        header('Location: ' . BASE_URL . '/admin/categories');
+        exit;
+    }
 }
