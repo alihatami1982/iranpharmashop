@@ -1,58 +1,139 @@
-<!-- اسلایدر -->
-<section class="container mt-4">
-    <div id="heroSlider" class="carousel slide hero-slider" data-bs-ride="carousel">
-        <div class="carousel-indicators">
-            <button type="button" data-bs-target="#heroSlider" data-bs-slide-to="0" class="active"></button>
-            <button type="button" data-bs-target="#heroSlider" data-bs-slide-to="1"></button>
-            <button type="button" data-bs-target="#heroSlider" data-bs-slide-to="2"></button>
-        </div>
-        <div class="carousel-inner">
-            <div class="carousel-item active">
-                <div class="hero-slide hero-one">
-                    <div class="hero-content">
-                        <span class="eyebrow">تجربه‌ای تازه از زیبایی</span>
-                        <h1>زیبایی از انتخاب درست شروع می‌شود</h1>
-                        <p>محصولات مراقبت پوست و مو با پیشنهادهای ویژه</p>
-                        <a href="products.php" class="btn btn-green">مشاهده محصولات <i class="bi bi-arrow-left"></i></a>
-                    </div>
-                    <div class="hero-image"><img src="https://cdn.sheypoor.com/imgs/2026/10/19/468408589/1500x936_Sw/468408589_2ab688717adcc295562ea66d892011eb.webp" alt="محصولات مراقبت پوست"></div>
-                </div>
+<!-- اسلایدر پویا -->
+<?php if (!empty($slides)): ?>
+    <section class="container mt-4">
+        <div id="heroSlider" class="carousel slide hero-slider" data-bs-ride="carousel">
+
+            <div class="carousel-indicators">
+                <?php foreach ($slides as $index => $slide): ?>
+                    <button
+                        type="button"
+                        data-bs-target="#heroSlider"
+                        data-bs-slide-to="<?= $index ?>"
+                        class="<?= $index === 0 ? 'active' : '' ?>"
+                        <?= $index === 0 ? 'aria-current="true"' : '' ?>
+                        aria-label="اسلاید <?= $index + 1 ?>">
+                    </button>
+                <?php endforeach; ?>
             </div>
-            <div class="carousel-item"><div class="hero-slide hero-two"><div class="hero-content"><span class="eyebrow">روتین مراقبتی تو</span><h2>برای پوستت بهترین‌ها را انتخاب کن</h2><p>محصولات منتخب برای مراقبت روزانه پوست</p><a href="category.php?slug=skin" class="btn btn-green">خرید محصولات <i class="bi bi-arrow-left"></i></a></div><div class="hero-image"><img src="https://cdn.sheypoor.com/imgs/2026/10/19/468408589/1500x936_Sw/468408589_2ab688717adcc295562ea66d892011eb.webp" alt="محصولات پوستی"></div></div></div>
-            <div class="carousel-item"><div class="hero-slide hero-three"><div class="hero-content"><span class="eyebrow">پیشنهادهای سبزکالا</span><h2>زیبایی بیشتر، هزینه کمتر</h2><p>تخفیف‌های جذاب برای محصولات محبوب</p><a href="offers.php" class="btn btn-green">دیدن تخفیف‌ها <i class="bi bi-arrow-left"></i></a></div><div class="hero-image"><img src="https://mojrian.net/wp-content/uploads/2022/09/32ec4b7a4ce75b11998e2436e859cc4f59b7a03b-1189x800.webp" alt="محصولات آرایشی"></div></div></div>
+
+            <div class="carousel-inner">
+
+                <?php foreach ($slides as $index => $slide): ?>
+
+                    <?php
+                    $desktopImage = BASE_URL . '/uploads/sliders/' .
+                        rawurlencode($slide['image']);
+
+                    $mobileImage = !empty($slide['image_mobile'])
+                        ? BASE_URL . '/uploads/sliders/' . rawurlencode($slide['image_mobile'])
+                        : $desktopImage;
+                    ?>
+
+                    <div class="carousel-item <?= $index === 0 ? 'active' : '' ?>">
+
+                        <div class="hero-slide <?= $index === 0 ? 'hero-one' : ($index === 1 ? 'hero-two' : 'hero-three') ?>">
+
+                            <div class="hero-content">
+
+                                <?php if (!empty($slide['eyebrow'])): ?>
+                                    <span class="eyebrow">
+                                        <?= htmlspecialchars($slide['eyebrow'], ENT_QUOTES, 'UTF-8') ?>
+                                    </span>
+                                <?php endif; ?>
+
+                                <h2>
+                                    <?= htmlspecialchars($slide['title'], ENT_QUOTES, 'UTF-8') ?>
+                                </h2>
+
+                                <?php if (!empty($slide['description'])): ?>
+                                    <p>
+                                        <?= htmlspecialchars($slide['description'], ENT_QUOTES, 'UTF-8') ?>
+                                    </p>
+                                <?php endif; ?>
+
+                                <?php if (!empty($slide['button_text']) && !empty($slide['button_link'])): ?>
+                                    <a
+                                        href="<?= htmlspecialchars($slide['button_link'], ENT_QUOTES, 'UTF-8') ?>"
+                                        class="btn btn-green"
+                                    >
+                                        <?= htmlspecialchars($slide['button_text'], ENT_QUOTES, 'UTF-8') ?>
+                                        <i class="bi bi-arrow-left"></i>
+                                    </a>
+                                <?php endif; ?>
+
+                            </div>
+
+                            <div class="hero-image">
+                                <picture>
+                                    <source
+                                        media="(max-width: 767px)"
+                                        srcset="<?= htmlspecialchars($mobileImage, ENT_QUOTES, 'UTF-8') ?>"
+                                    >
+
+                                    <img
+                                        src="<?= htmlspecialchars($desktopImage, ENT_QUOTES, 'UTF-8') ?>"
+                                        alt="<?= htmlspecialchars($slide['title'], ENT_QUOTES, 'UTF-8') ?>"
+                                    >
+                                </picture>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                <?php endforeach; ?>
+
+            </div>
+
+            <?php if (count($slides) > 1): ?>
+
+                <button
+                    class="carousel-control-prev"
+                    type="button"
+                    data-bs-target="#heroSlider"
+                    data-bs-slide="prev"
+                >
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+
+                <button
+                    class="carousel-control-next"
+                    type="button"
+                    data-bs-target="#heroSlider"
+                    data-bs-slide="next"
+                >
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+
+            <?php endif; ?>
+
         </div>
-        <button class="carousel-control-prev" type="button" data-bs-target="#heroSlider" data-bs-slide="prev">
-            <span class="carousel-control-prev-icon"></span>
-        </button>
-        <button class="carousel-control-next" type="button" data-bs-target="#heroSlider" data-bs-slide="next">
-            <span class="carousel-control-next-icon"></span>
-        </button>
-    </div>
-</section>
+    </section>
+<?php endif; ?>
 
 <?php
-$benefits = [
-    [
-        'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>',
-        'title' => 'ضمانت اصالت کالا',
-        'description' => 'خرید با اطمینان'
-    ],
-    [
-        'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h12v12H3z"/><path d="M15 10h4l3 3v5h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="18.5" cy="18" r="2"/></svg>',
-        'title' => 'ارسال سریع',
-        'description' => 'تحویل در سراسر کشور'
-    ],
-    [
-        'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 13v-2a9 9 0 0 1 18 0v2"/><path d="M3 13h4v7H5a2 2 0 0 1-2-2z"/><path d="M17 13h4v5a2 2 0 0 1-2 2h-2z"/><path d="M17 20h-3"/></svg>',
-        'title' => 'پشتیبانی مشتریان',
-        'description' => 'همراه شما در خرید'
-    ],
-    [
-        'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/><path d="m19 14 1 2.5 2.5 1-2.5 1L19 21l-1-2.5-2.5-1 2.5-1z"/></svg>',
-        'title' => 'انتخاب هوشمندانه',
-        'description' => 'محصولات منتخب'
-    ]
-];
+    $benefits = [
+        [
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>',
+            'title' => 'ضمانت اصالت کالا',
+            'description' => 'خرید با اطمینان'
+        ],
+        [
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h12v12H3z"/><path d="M15 10h4l3 3v5h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="18.5" cy="18" r="2"/></svg>',
+            'title' => 'ارسال سریع',
+            'description' => 'تحویل در سراسر کشور'
+        ],
+        [
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 13v-2a9 9 0 0 1 18 0v2"/><path d="M3 13h4v7H5a2 2 0 0 1-2-2z"/><path d="M17 13h4v5a2 2 0 0 1-2 2h-2z"/><path d="M17 20h-3"/></svg>',
+            'title' => 'پشتیبانی مشتریان',
+            'description' => 'همراه شما در خرید'
+        ],
+        [
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/><path d="m19 14 1 2.5 2.5 1-2.5 1L19 21l-1-2.5-2.5-1 2.5-1z"/></svg>',
+            'title' => 'انتخاب هوشمندانه',
+            'description' => 'محصولات منتخب'
+        ]
+    ];
 ?>
 <section class="container benefits py-4">
     <div class="row g-3">

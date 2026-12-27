@@ -123,7 +123,10 @@ $isActive = function ($path) use ($currentPath) {
         <span class="ico">🛍</span>سفارش‌ها
         <span class="count">۱۲</span>
     </a>
-
+    <a href="<?= BASE_URL ?>/admin/sliders"
+        class="<?= $isActive('/admin/sliders') ? 'active' : '' ?>">
+        <span class="ico">🖼️</span>اسلایدها
+    </a>
 </nav>
 
     <!-- <nav class="nav" id="nav">

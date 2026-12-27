@@ -3,7 +3,10 @@
 
 /** root/routes/web.php */
 
-// روت‌های بخش مشتری (Frontend)
+// --------------------------------------------------
+// روت‌های بخش مشتری (فرانت اند)
+// --------------------------------------------------
+
 $router->get('/', 'App\Controllers\Frontend\HomeController@index');
 $router->get('/products', 'App\Controllers\Frontend\ProductController@index');
 $router->get('/product/{id}', 'App\Controllers\Frontend\ProductController@show');
@@ -53,7 +56,11 @@ $router->get(
     $adminMiddleware
 );
 
+
+// --------------------------------------------------
 // Categories
+// --------------------------------------------------
+
 $router->get(
     '/admin/categories',
     'App\Controllers\Admin\CategoryController@index',
@@ -97,7 +104,13 @@ $router->post(
 );
 
 
+
+
+
+// --------------------------------------------------
 // Products
+// --------------------------------------------------
+
 $router->get(
     '/admin/products',
     'App\Controllers\Admin\ProductController@index',
@@ -137,6 +150,54 @@ $router->post(
 $router->post(
     '/admin/products/change-status/{id}',
     'App\Controllers\Admin\ProductController@changeStatus',
+    $adminMiddleware
+);
+
+
+
+// --------------------------------------------------
+// Homepage Sliders
+// --------------------------------------------------
+
+$router->get(
+    '/admin/sliders',
+    'App\Controllers\Admin\SliderController@index',
+    $adminMiddleware
+);
+
+$router->get(
+    '/admin/sliders/create',
+    'App\Controllers\Admin\SliderController@create',
+    $adminMiddleware
+);
+
+$router->post(
+    '/admin/sliders/store',
+    'App\Controllers\Admin\SliderController@store',
+    $adminMiddleware
+);
+
+$router->get(
+    '/admin/sliders/edit/{id}',
+    'App\Controllers\Admin\SliderController@edit',
+    $adminMiddleware
+);
+
+$router->post(
+    '/admin/sliders/update/{id}',
+    'App\Controllers\Admin\SliderController@update',
+    $adminMiddleware
+);
+
+$router->post(
+    '/admin/sliders/delete/{id}',
+    'App\Controllers\Admin\SliderController@delete',
+    $adminMiddleware
+);
+
+$router->post(
+    '/admin/sliders/change-status/{id}',
+    'App\Controllers\Admin\SliderController@changeStatus',
     $adminMiddleware
 );
 
