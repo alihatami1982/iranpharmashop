@@ -8,13 +8,13 @@ class Database {
     private static $instance = null;
     private $connection;
 
-    // کانفیگ دیتابیس (اگر در فایل config.php تعریف کردید، از آنجا بخوانید)
+    // کانفیگ دیتابیس (اگر در فایل کانفیگ تعریف کردید، از آنجا بخوانید)
     private $host = 'localhost';
     private $dbname = 'iran';
     private $username = 'root';
     private $password = '';
 
-    // سازنده باید private باشد تا از بیرون ساخته نشود
+    // سازنده باید خصوصی باشد تا از بیرون ساخته نشود
     private function __construct() {
         try {
             $this->connection = new PDO(

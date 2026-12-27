@@ -5,6 +5,7 @@ declare(strict_types=1);
 // جلوگیری از دسترسی مستقیم به فایل‌ها
 define('ROOT_PATH', dirname(__DIR__));
 define('VIEW_PATH', ROOT_PATH . '/app/Views');
+define('PUBLIC_PATH', __DIR__);
 
 use App\Core\Router;
 use App\Core\Session;

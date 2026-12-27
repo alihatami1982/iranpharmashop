@@ -15,15 +15,7 @@ class SliderController extends Controller
     {
         $this->sliderModel = new Slider();
 
-        $projectRoot = dirname(__DIR__, 3);
-        $localPublicPath = $projectRoot . '/public';
-
-        if (is_dir($localPublicPath)) {
-            $this->uploadDir = $localPublicPath . '/uploads/sliders/';
-        } else {
-            $this->uploadDir = rtrim($_SERVER['DOCUMENT_ROOT'], '/\\')
-                . '/uploads/sliders/';
-        }
+        $this->uploadDir = PUBLIC_PATH . '/uploads/sliders/';
     }
 
     /**
