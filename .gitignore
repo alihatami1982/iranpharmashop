@@ -1,0 +1,23 @@
+﻿# User uploaded files
+/public/uploads/sliders/*
+/public/uploads/products/*
+/public/uploads/categories/*
+
+# Keep upload directories
+!/public/uploads/sliders/.gitkeep
+!/public/uploads/products/.gitkeep
+!/public/uploads/categories/.gitkeep
+
+# Dependencies
+/vendor/
+
+# Environment
+.env
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
